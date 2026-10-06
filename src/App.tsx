@@ -4,6 +4,7 @@ import { Inspector } from './components/Inspector'
 import { LearningFlow } from './components/LearningFlow'
 import { SegmentationPractice } from './components/SegmentationPractice'
 import { SpeakingPractice } from './components/SpeakingPractice'
+import { AccountPanel } from './components/AccountPanel'
 import { sentenceHanzi, sentences, words, type Locale } from './data/curriculum'
 import { t } from './i18n'
 
@@ -88,6 +89,7 @@ export default function App() {
     <header className="site-header">
       <div className="brand-lockup"><span className="brand-symbol" aria-hidden="true">解</span><span className="brand-name">{t(locale, 'appName')}<small>{t(locale, 'tagline')}</small></span></div>
       <div className="header-right">
+        <AccountPanel locale={locale} onChange={async () => { setProgress(await progressApi.get()) }} />
         <span className="header-module">01 / {t(locale, 'title')}</span>
         <label className="language-switch"><span>{t(locale, 'explanationLanguage')}</span>
           <select value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>

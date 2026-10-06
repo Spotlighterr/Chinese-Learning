@@ -52,3 +52,10 @@ export const progressApi = {
   checkSegmentation: (sentenceId: string, positions: number[]) =>
     request<{ result: SegmentationResult; progress: Progress }>('/api/progress/segmentation', 'POST', { sentenceId, positions }),
 }
+
+export const accountApi = {
+  me: () => request<{ email: string | null }>('/api/account/me'),
+  login: (email: string, password: string) => request<{ email: string }>('/api/account/login', 'POST', { email, password }),
+  register: (email: string, password: string, inviteCode: string) => request<{ email: string }>('/api/account/register', 'POST', { email, password, inviteCode }),
+  logout: () => request<{ ok: boolean }>('/api/account/logout', 'POST', {}),
+}

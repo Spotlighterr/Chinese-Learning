@@ -11,16 +11,22 @@
     "preview": "vite preview",
     "start": "node dist-server/server/index.js",
     "typecheck": "tsc -b && tsc -p tsconfig.server.json",
-    "test": "tsc -p tsconfig.test.json && node --test dist-test/server/app.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/server/*.test.js",
+    "invite": "node server/create-invite.ts",
+    "migrate:sqlite": "node server/migrate-sqlite.ts"
   },
   "dependencies": {
+    "argon2": "^0.45.1",
     "express": "^5.2.1",
+    "pg": "^8.23.1",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "redis": "^6.3.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",

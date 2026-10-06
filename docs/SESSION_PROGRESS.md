@@ -58,3 +58,8 @@
 5. Kiểm tra container healthy, HTTP 200 tại IP Tailscale, các API và trạng thái của TTV-REC/Tunnel. Cập nhật `docs/ROADMAP.md` theo phần thực sự hoàn thành.
 
 Không gọi phần này là MVP hoàn chỉnh: frontend chưa nối các API mới, SRS mới ở backend, chưa có tài khoản hay đồng bộ thiết bị.
+# Tiếp tục ngày 2026-10-07 — nhánh `feature/monolith-accounts`
+
+- Đã triển khai nền monolith PostgreSQL/Valkey cho account API, lưu tiến độ, đăng ký bằng mã mời, đăng nhập/đăng xuất, gộp tiến độ khách cùng host, kiểm tra Origin, giao diện tài khoản và Compose preview riêng.
+- Có lệnh tạo mã mời và migration SQLite snapshot sang PostgreSQL. `npm test`, `npm run typecheck`, `npm run build` qua tại máy làm việc; test tích hợp PostgreSQL/Valkey được thêm vào CI nhưng chưa xác nhận kết quả trên dịch vụ thật.
+- Chưa chuyển production: vẫn cần xác nhận CI, thử trình duyệt, đối chiếu migration trên snapshot thật, giải quyết cookie khác host HTTP IP/HTTPS FQDN, thêm reset password và backup/restore. Xem `docs/MONOLITH_ROADMAP.md` và `docs/ACCOUNT_RUNBOOK.md`.

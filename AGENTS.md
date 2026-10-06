@@ -38,3 +38,10 @@ The MVP is incomplete if its interface is primarily English, vocabulary has only
 3. Build a usable Sentence Decoder with seed sentences, segmentation, Pinyin, Vietnamese meaning, token and character inspection, component and phonetic-family relationships, and progressive disclosure.
 4. Add the remaining MVP pieces around that slice: onboarding with Vietnamese defaults, basic lessons and exercises, persisted review state, and meaningful progress tracking.
 5. Verify the full Vietnamese learning flow and report limitations honestly. Make reversible engineering choices without blocking on minor questions.
+
+## Handover 2026-10-07 — monolith accounts
+
+- Active development branch: `feature/monolith-accounts`, based on `feature/course-foundation`. Stable `main` and the Debian deployment have not received these changes.
+- The monolith now has a PostgreSQL learning store and account tables, invite registration, Argon2id passwords, server sessions, guest progress claim on the same host, a Valkey login limiter, Origin checks, and a small Vietnamese/English account UI. SQLite remains the fallback when `DATABASE_URL` is unset.
+- Local `typecheck`, unit/API tests, build and npm audit passed. The PostgreSQL/Valkey integration test is configured in CI; do not call it verified until that CI run passes. No real SQLite snapshot has been migrated or compared yet.
+- Read `docs/MONOLITH_ROADMAP.md`, `docs/ACCOUNT_RUNBOOK.md`, and the latest section of `docs/SESSION_PROGRESS.md` before continuing. Next: confirm CI, test account UI through a browser on HTTPS preview, verify backup/migration and old-host guest transfer, then complete account recovery and production cutover. HSK 1–6 content and reliable pronunciation scoring remain unfinished.

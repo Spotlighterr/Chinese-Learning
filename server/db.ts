@@ -177,3 +177,7 @@ export function createStore(path: string) {
 }
 
 export type Store = ReturnType<typeof createStore>
+
+export type LearningStore = {
+  [K in keyof Omit<Store, 'close'>]: (...args: Parameters<Store[K]>) => ReturnType<Store[K]> | Promise<Awaited<ReturnType<Store[K]>>>
+}

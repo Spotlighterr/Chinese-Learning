@@ -28,7 +28,7 @@ Triển khai bằng Docker trên Debian: xem [deploy/README.md](deploy/README.md
 
 ## Đã có
 
-- Từ vựng HSK 1–6 theo thang HSK 2.0 (4.991 từ, nghĩa Việt/Anh, Hán-Việt, giọng đọc tổng hợp), học theo nhóm 10 từ, ôn giãn cách, 506 câu ví dụ, bài tự kiểm tra từng cấp, mẫu ngữ pháp theo cấp. Nguồn và giấy phép: [src/data/hsk/SOURCES.md](src/data/hsk/SOURCES.md).
+- Từ vựng HSK 1–6 theo thang HSK 2.0 (4.991 từ, nghĩa Việt/Anh, Hán-Việt, giọng đọc tổng hợp), học theo nhóm 10 từ, ôn giãn cách, 506 câu ví dụ, luyện nghe và điền từ theo câu, bài tự kiểm tra từng cấp, mẫu ngữ pháp theo cấp. Nguồn và giấy phép: [src/data/hsk/SOURCES.md](src/data/hsk/SOURCES.md).
 - 39 câu phân tích được, 44 bài học theo 10 cụm; bốn mức trợ giúp và luyện tách từ.
 - Bài thanh điệu và âm khó, trang phát âm so với tiếng Việt, 13 mẫu ngữ pháp, ghi chú Hán-Việt, bài đoán từ và chữ mới.
 - Ôn tập giãn cách, tiến độ theo kỹ năng, gõ chữ Hán bằng bộ gõ Pinyin.

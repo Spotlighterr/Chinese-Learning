@@ -21,6 +21,34 @@ const loaders = [
 export const loadLevel = async (level: number): Promise<HskWord[]> => (await loaders[level - 1]()).default as HskWord[]
 export const loadExamples = async (): Promise<HskExample[]> => (await import('./hsk/examples.json')).default as HskExample[]
 
+export type PracticeQuestion =
+  | { kind: 'listen'; example: HskExample; answer: string; options: string[] }
+  | { kind: 'cloze'; example: HskExample; answer: string; options: string[] }
+
+/**
+ * Sentence practice from attested examples: hear a sentence and pick its meaning, or fill in the
+ * word removed from it. Cloze blanks a word of this level, so other levels' words are never tested.
+ */
+export function buildPractice(examples: HskExample[], lexicon: Map<string, HskWord>, levelWords: HskWord[], listening: boolean, count = 10, random = Math.random): PracticeQuestion[] {
+  const shuffle = <T>(items: T[]) => items.map((item) => [random(), item] as const).sort((a, b) => a[0] - b[0]).map(([, item]) => item)
+  const inLevel = new Set(levelWords.map((word) => word.hanzi))
+  const questions: PracticeQuestion[] = []
+  for (const example of shuffle(examples)) {
+    if (questions.length === count) break
+    if (listening && questions.length % 2 === 0) {
+      const others = shuffle([...new Set(examples.map((item) => item.vi))].filter((vi) => vi !== example.vi)).slice(0, 3)
+      if (others.length === 3) questions.push({ kind: 'listen', example, answer: example.vi, options: shuffle([example.vi, ...others]) })
+      continue
+    }
+    const target = shuffle(splitWords(example.hanzi, lexicon).filter((part) => inLevel.has(part)))[0]
+    if (!target) continue
+    // Distractors share the target's length and do not already appear in the sentence.
+    const others = shuffle(levelWords.filter((word) => word.hanzi !== target && word.hanzi.length === target.length && !example.hanzi.includes(word.hanzi))).slice(0, 3)
+    if (others.length === 3) questions.push({ kind: 'cloze', example, answer: target, options: shuffle([target, ...others.map((word) => word.hanzi)]) })
+  }
+  return questions
+}
+
 /** Longest-match split into listed words; anything else stays one character at a time. */
 export function splitWords(text: string, lexicon: Map<string, HskWord>): string[] {
   const chars = [...text], parts: string[] = []

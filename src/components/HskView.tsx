@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { progressApi, type Progress } from '../api/progress'
 import type { Locale } from '../data/curriculum'
-import { hskId, hskLevels, hskPassMark, hskSizes, hskTestSize, loadExamples, loadLevel, parseHskId, splitWords, type HskExample, type HskWord } from '../data/hsk'
+import { buildPractice, type PracticeQuestion, hskId, hskLevels, hskPassMark, hskSizes, hskTestSize, loadExamples, loadLevel, parseHskId, splitWords, type HskExample, type HskWord } from '../data/hsk'
 import { ht } from '../hsk-i18n'
 import { speakChinese } from '../speech'
 
-type Tab = 'learn' | 'words' | 'examples' | 'test'
+type Tab = 'learn' | 'words' | 'examples' | 'practice' | 'test'
 type Props = { locale: Locale; progress: Progress; onProgress: (value: Progress) => void }
 const gloss = (word: HskWord, locale: Locale) => locale === 'vi-VN' ? word.vi : word.en
 const batchSize = 10
@@ -53,11 +53,12 @@ export function HskView({ locale, progress, onProgress }: Props) {
     <div className="hsk-levels">{hskLevels.map((item) => <button key={item} type="button" aria-pressed={level === item} onClick={() => setLevel(item)}>
       <strong>HSK {item}</strong><small>{learned[item - 1].size}/{hskSizes[item - 1]}{progress.passedExerciseIdsByLesson[`hsk-test-${item}`]?.length ? ' ✓' : ''}</small>
     </button>)}</div>
-    <div className="hsk-tabs">{(['learn', 'words', 'examples', 'test'] as const).map((item) => <button key={item} type="button" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>{ht(locale, item)}</button>)}</div>
+    <div className="hsk-tabs">{(['learn', 'words', 'examples', 'practice', 'test'] as const).map((item) => <button key={item} type="button" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>{ht(locale, item)}</button>)}</div>
     {!words ? <p>{ht(locale, 'loading')}</p>
       : tab === 'learn' ? <Learn key={level} level={level} words={words} learned={learned[level - 1]} locale={locale} onProgress={onProgress} />
       : tab === 'words' ? <WordList key={level} words={words} learned={learned[level - 1]} locale={locale} />
       : tab === 'examples' ? <Examples key={level} level={level} locale={locale} />
+      : tab === 'practice' ? <Practice key={`${level}-${locale}`} level={level} words={words} locale={locale} />
       : <Test key={level} level={level} words={words} locale={locale} onProgress={onProgress} />}
     <p className="hsk-credit">{ht(locale, 'credit')}</p>
   </section>
@@ -161,6 +162,40 @@ function Examples({ level, locale }: { level: number; locale: Locale }) {
     {selected && (word ? <WordDetail word={word} locale={locale} /> : <p>{ht(locale, 'unlisted')}</p>)}
     <div className="hsk-pager"><button type="button" disabled={index === 0} onClick={() => go(index - 1)}>←</button><button type="button" disabled={index + 1 >= examples.length} onClick={() => go(index + 1)}>→</button></div>
     <small>Tatoeba #{example.id}</small>
+  </div>
+}
+
+function Practice({ level, words, locale }: { level: number; words: HskWord[]; locale: Locale }) {
+  const [questions, setQuestions] = useState<PracticeQuestion[]>([])
+  const [index, setIndex] = useState(0)
+  const [picked, setPicked] = useState<string | null>(null)
+  const [score, setScore] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const question = questions[index]
+
+  async function start() {
+    setBusy(true)
+    const [examples, ...lists] = await Promise.all([loadExamples(), ...hskLevels.filter((item) => item <= level).map(loadLevel)])
+    const lexicon = new Map((lists as HskWord[][]).flat().map((word) => [word.hanzi, word]))
+    // Listening options are Vietnamese translations, so the English interface gets cloze only.
+    setQuestions(buildPractice((examples as HskExample[]).filter((item) => item.level === level), lexicon, words, locale === 'vi-VN'))
+    setIndex(0); setPicked(null); setScore(0); setBusy(false)
+  }
+  function pick(option: string) { setPicked(option); if (option === question.answer) setScore(score + 1) }
+
+  if (!question) return <div className="hsk-card">
+    {questions.length > 0 ? <p role="status"><strong>{score}/{questions.length}</strong></p> : <p>{ht(locale, 'practiceIntro')}</p>}
+    <button type="button" className="learning-primary" disabled={busy} onClick={start}>{ht(locale, 'startTest')}</button>
+  </div>
+  return <div className="hsk-card">
+    <span className="eyebrow">{index + 1}/{questions.length}</span>
+    {question.kind === 'listen'
+      ? <><p>{ht(locale, 'askSentence')}</p><button type="button" className="learning-primary" onClick={() => speakChinese(question.example.hanzi)}>🔊 {ht(locale, 'listen')}</button></>
+      : <><p>{ht(locale, 'askCloze')}</p><p className="hsk-sentence" lang="zh-Hans">{question.example.hanzi.replace(question.answer, '＿＿')}</p></>}
+    <div className="answer-options">{question.options.map((option) => <button key={`${index}-${option}`} type="button" disabled={picked !== null} className={picked === option ? 'active' : ''} onClick={() => pick(option)}>{option}</button>)}</div>
+    {picked !== null && <><p role="status">{picked === question.answer ? ht(locale, 'right') : `${ht(locale, 'answerIs')} ${question.answer}`}</p>
+      <p lang="zh-Hans">{question.example.hanzi}</p><p>{question.example.pinyin}</p><p lang="vi">{question.example.vi}</p>
+      <button type="button" className="learning-primary" onClick={() => { setIndex(index + 1); setPicked(null) }}>{ht(locale, 'next')}</button></>}
   </div>
 }
 

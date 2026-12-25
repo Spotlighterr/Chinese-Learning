@@ -6,7 +6,7 @@ import { createStore } from './db.ts'
 import type { Progress } from './db.ts'
 import { contentMatch } from '../src/speaking-score.ts'
 import { characters, components, phoneticFamilies, sentenceHanzi, sentences, words } from '../src/data/curriculum.ts'
-import { hskSizes } from '../src/data/hsk.ts'
+import { buildPractice, hskSizes, type HskExample, type HskWord } from '../src/data/hsk.ts'
 import level1 from '../src/data/hsk/level-1.json' with { type: 'json' }
 import level2 from '../src/data/hsk/level-2.json' with { type: 'json' }
 import level3 from '../src/data/hsk/level-3.json' with { type: 'json' }
@@ -89,6 +89,20 @@ test('grammar covers every HSK level', () => {
   for (let level = 2; level <= 6; level++) assert.ok(levelPatterns.filter((item) => item.level === level).length >= 8, `level ${level}`)
   for (const item of levelPatterns) assert.ok(item.vi && item.en && item.example && item.pinyin && item.translation, item.pattern)
   assert.equal(new Set(levelPatterns.map((item) => item.pattern)).size, levelPatterns.length)
+})
+
+test('sentence practice has one right answer at every level', () => {
+  const lists = [level1, level2, level3, level4, level5, level6] as HskWord[][]
+  for (let level = 1; level <= 6; level++) {
+    const lexicon = new Map(lists.slice(0, level).flat().map((word) => [word.hanzi, word]))
+    const questions = buildPractice((examples as HskExample[]).filter((item) => item.level === level), lexicon, lists[level - 1], true)
+    assert.ok(questions.length >= 8, `level ${level}: ${questions.length}`)
+    for (const question of questions) {
+      assert.equal(new Set(question.options).size, 4)
+      assert.equal(question.options.filter((option) => option === question.answer).length, 1)
+      if (question.kind === 'cloze') assert.ok(question.example.hanzi.includes(question.answer))
+    }
+  }
 })
 
 test('speech content score compares recognized Hanzi and ignores punctuation', () => {

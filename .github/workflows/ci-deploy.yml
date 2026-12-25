@@ -51,9 +51,28 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  container:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-password
+      APP_ORIGIN: https://decoder.example.test
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and start the accounts stack
+        run: docker compose -f deploy/docker-compose.accounts.yml up -d --build --wait --wait-timeout 180
+      - name: Health and operator commands
+        run: |
+          curl --fail --silent http://127.0.0.1:3033/api/health | grep -q '"ok":true'
+          docker compose -f deploy/docker-compose.accounts.yml exec -T web node dist-server/server/create-invite.js | grep -Eq '^[a-f0-9]{32}$'
+      - name: Back up and restore PostgreSQL
+        run: bash deploy/backup-postgres.sh "$RUNNER_TEMP/backup"
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.accounts.yml logs --tail 100
+
   mark-for-deployment:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, container]
     runs-on: ubuntu-latest
     permissions:
       contents: write

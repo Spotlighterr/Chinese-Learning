@@ -12,7 +12,7 @@ docker exec chinese-decoder-web node -e "fetch('http://127.0.0.1:3001/api/health
 
 Từ một thiết bị đã vào cùng tailnet, mở `http://100.80.180.36:3031/`. Có thể thay `TAILSCALE_IP` và `TAILSCALE_PORT` khi cần. Kết nối Tailscale bảo vệ đường truyền trong tailnet; website hiện dùng HTTP trên IP Tailscale nên cookie `Secure` được để `false`. Nếu chuyển sang Tailscale Serve HTTPS sau này, đổi cookie sang `Secure=true`.
 
-Khi cần cập nhật thủ công trước lúc cài CI/CD, chạy `git pull --ff-only origin main` trong `/home/spotlighter/Chineseapp` rồi chạy lại Compose với `TAILSCALE_IP="$(tailscale ip -4)"`. Sau khi timer hoạt động, để timer quản lý checkout. Volume SQLite được giữ lại khi thay container. Sao lưu volume trước thay đổi schema lớn. Phiên học hiện gắn cookie trình duyệt, chưa có tài khoản hay đồng bộ thiết bị.
+Khi cần cập nhật thủ công trước lúc cài CI/CD, chạy `git pull --ff-only origin main` trong `/home/spotlighter/Chineseapp` rồi chạy lại Compose với `TAILSCALE_IP="$(tailscale ip -4)"`. Sau khi timer hoạt động, để timer quản lý checkout. Volume SQLite được giữ lại khi thay container. Sao lưu volume trước thay đổi schema lớn. Từ 2026-12-26 bản chạy dùng PostgreSQL và tài khoản; cấu hình và địa chỉ chính xem `docs/ACCOUNT_RUNBOOK.md`.
 
 ## CI/CD
 

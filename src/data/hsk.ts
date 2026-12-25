@@ -24,18 +24,30 @@ export const loadExamples = async (): Promise<HskExample[]> => (await import('./
 export type PracticeQuestion =
   | { kind: 'listen'; example: HskExample; answer: string; options: string[] }
   | { kind: 'cloze'; example: HskExample; answer: string; options: string[] }
+  | { kind: 'order'; example: HskExample; answer: string; options: string[] }
 
 /**
  * Sentence practice from attested examples: hear a sentence and pick its meaning, or fill in the
  * word removed from it. Cloze blanks a word of this level, so other levels' words are never tested.
+ * From HSK 3, where the exam has a writing section, some sentences are rebuilt from shuffled words.
  */
-export function buildPractice(examples: HskExample[], lexicon: Map<string, HskWord>, levelWords: HskWord[], listening: boolean, count = 10, random = Math.random): PracticeQuestion[] {
+export function buildPractice(examples: HskExample[], lexicon: Map<string, HskWord>, levelWords: HskWord[], listening: boolean, count = 10, random = Math.random, ordering = false): PracticeQuestion[] {
   const shuffle = <T>(items: T[]) => items.map((item) => [random(), item] as const).sort((a, b) => a[0] - b[0]).map(([, item]) => item)
   const inLevel = new Set(levelWords.map((word) => word.hanzi))
   const questions: PracticeQuestion[] = []
   for (const example of shuffle(examples)) {
     if (questions.length === count) break
-    if (listening && questions.length % 2 === 0) {
+    if (ordering && questions.length % 3 === 2) {
+      // One clause only, so punctuation cannot give away or block the order.
+      const body = example.hanzi.replace(/\p{P}+$/u, '')
+      const parts = /\p{P}/u.test(body) ? [] : splitWords(body, lexicon)
+      if (parts.length >= 4 && parts.length <= 8) {
+        const mixed = shuffle(parts)
+        questions.push({ kind: 'order', example, answer: body, options: mixed.join('') === body ? mixed.reverse() : mixed })
+        continue
+      }
+    }
+    if (listening && questions.length % (ordering ? 3 : 2) === 0) {
       const others = shuffle([...new Set(examples.map((item) => item.vi))].filter((vi) => vi !== example.vi)).slice(0, 3)
       if (others.length === 3) questions.push({ kind: 'listen', example, answer: example.vi, options: shuffle([example.vi, ...others]) })
       continue

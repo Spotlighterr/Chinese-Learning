@@ -72,3 +72,10 @@ Không gọi phần này là MVP hoàn chỉnh: frontend chưa nối các API m�
 - Đã kiểm: test với PostgreSQL thật trên máy (gồm migration SQLite), Chrome headless ở 1280px và 390px.
 - **Việc còn lại, cần người:** duyệt ngôn ngữ; thử giọng đọc/micro trên điện thoại thật; đồng ý merge vào `main` (sẽ tự triển khai bản SQLite); cutover PostgreSQL trên Debian; chọn nhà cung cấp email.
 - Thêm HSK 1–6 (từ vựng, ôn tập, câu ví dụ, kiểm tra cấp, ngữ pháp theo cấp). Chủ dự án giao toàn quyền ngày 2026-12-25, gồm merge vào `main`; PostgreSQL chưa cutover.
+
+# Ngày 2026-12-26 — cutover tài khoản
+
+- Production chạy PostgreSQL + Valkey (`b0ed937`); đã chuyển 9 phiên khách, 1 hồ sơ, 1 lượt làm bài. Snapshot SQLite ở `.data/backups` trên server.
+- Đã kiểm trên server: màn hình “đã chuyển” ở địa chỉ HTTP, đăng ký bằng mã mời, nhận tiến độ, giữ phiên sau khi tải lại, xóa tài khoản, luyện phát âm; timer sao lưu đã cài và chạy thử thành công.
+- Thêm dạng sắp xếp câu vào luyện đọc từ HSK 3.
+- **Còn lại:** gia sư AI (cần khóa API của một nhà cung cấp mô hình); đề thi thử đầy đủ (cần soạn đề gốc và người duyệt); người biết tiếng Trung duyệt nội dung; bản sao lưu ngoài server.

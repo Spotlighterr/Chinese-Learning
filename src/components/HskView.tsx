@@ -172,6 +172,7 @@ function Practice({ level, words, locale }: { level: number; words: HskWord[]; l
   const [picked, setPicked] = useState<string | null>(null)
   const [score, setScore] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [order, setOrder] = useState<number[]>([])
   const question = questions[index]
 
   async function start() {
@@ -179,8 +180,8 @@ function Practice({ level, words, locale }: { level: number; words: HskWord[]; l
     const [examples, ...lists] = await Promise.all([loadExamples(), ...hskLevels.filter((item) => item <= level).map(loadLevel)])
     const lexicon = new Map((lists as HskWord[][]).flat().map((word) => [word.hanzi, word]))
     // Listening options are Vietnamese translations, so the English interface gets cloze only.
-    setQuestions(buildPractice((examples as HskExample[]).filter((item) => item.level === level), lexicon, words, locale === 'vi-VN'))
-    setIndex(0); setPicked(null); setScore(0); setBusy(false)
+    setQuestions(buildPractice((examples as HskExample[]).filter((item) => item.level === level), lexicon, words, locale === 'vi-VN', 10, Math.random, level >= 3))
+    setIndex(0); setPicked(null); setOrder([]); setScore(0); setBusy(false)
   }
   function pick(option: string) { setPicked(option); if (option === question.answer) setScore(score + 1) }
 
@@ -192,11 +193,18 @@ function Practice({ level, words, locale }: { level: number; words: HskWord[]; l
     <span className="eyebrow">{index + 1}/{questions.length}</span>
     {question.kind === 'listen'
       ? <><p>{ht(locale, 'askSentence')}</p><button type="button" className="learning-primary" onClick={() => speakChinese(question.example.hanzi)}>🔊 {ht(locale, 'listen')}</button></>
-      : <><p>{ht(locale, 'askCloze')}</p><p className="hsk-sentence" lang="zh-Hans">{question.example.hanzi.replace(question.answer, '＿＿')}</p></>}
-    <div className="answer-options">{question.options.map((option) => <button key={`${index}-${option}`} type="button" disabled={picked !== null} className={picked === option ? 'active' : ''} onClick={() => pick(option)}>{option}</button>)}</div>
+      : question.kind === 'cloze' ? <><p>{ht(locale, 'askCloze')}</p><p className="hsk-sentence" lang="zh-Hans">{question.example.hanzi.replace(question.answer, '＿＿')}</p></>
+      : <><p>{ht(locale, 'askOrder')}</p><p className="hsk-sentence" lang="zh-Hans">{order.map((i) => question.options[i]).join('') || '＿＿'}</p></>}
+    {question.kind === 'order'
+      ? <><div className="answer-options" lang="zh-Hans">{question.options.map((option, i) => <button key={`${index}-${i}`} type="button" disabled={picked !== null || order.includes(i)} onClick={() => setOrder([...order, i])}>{option}</button>)}</div>
+        {picked === null && <div className="exercise-actions">
+          <button type="button" disabled={!order.length} onClick={() => setOrder(order.slice(0, -1))}>{ht(locale, 'undo')}</button>
+          <button type="button" disabled={order.length < question.options.length} onClick={() => pick(order.map((i) => question.options[i]).join(''))}>{ht(locale, 'check')}</button>
+        </div>}</>
+      : <div className="answer-options">{question.options.map((option) => <button key={`${index}-${option}`} type="button" disabled={picked !== null} className={picked === option ? 'active' : ''} onClick={() => pick(option)}>{option}</button>)}</div>}
     {picked !== null && <><p role="status">{picked === question.answer ? ht(locale, 'right') : `${ht(locale, 'answerIs')} ${question.answer}`}</p>
       <p lang="zh-Hans">{question.example.hanzi}</p><p>{question.example.pinyin}</p><p lang="vi">{question.example.vi}</p>
-      <button type="button" className="learning-primary" onClick={() => { setIndex(index + 1); setPicked(null) }}>{ht(locale, 'next')}</button></>}
+      <button type="button" className="learning-primary" onClick={() => { setIndex(index + 1); setPicked(null); setOrder([]) }}>{ht(locale, 'next')}</button></>}
   </div>
 }
 

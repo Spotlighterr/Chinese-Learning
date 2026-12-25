@@ -41,6 +41,6 @@ The MVP is incomplete if its interface is primarily English, vocabulary has only
 
 ## Handover 2026-12-25
 
-- `feature/monolith-accounts` was merged into `main` on 2026-12-25; production still runs SQLite (no accounts cutover).
+- `feature/monolith-accounts` was merged into `main` on 2026-12-25; production was cut over to PostgreSQL + Valkey accounts on 2026-12-26 (`deploy/docker-compose.yml`, secrets in server-only `deploy/.env`).
 - Added: tone/sound lessons, inference practice, grammar patterns, Sino-Vietnamese notes, 39 decodable sentences, HSK 2.0 levels 1–6 (generated data in `src/data/hsk/`, do not hand-edit), account recovery/export/delete/transfer, backup script.
-- Read `docs/SESSION_PROGRESS.md` first. PostgreSQL data migration and cutover have not been done and need server access.
+- Read `docs/SESSION_PROGRESS.md` first. The SQLite volume is kept for rollback; daily PostgreSQL backups stay on the same server only.

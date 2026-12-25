@@ -15,6 +15,7 @@ services:
       COOKIE_SECURE: "true"
       APP_ORIGIN: ${APP_ORIGIN:?set HTTPS APP_ORIGIN}
       REGISTRATION_MODE: invite
+      LEGACY_ORIGIN: ${LEGACY_ORIGIN:-}
     ports:
       - "127.0.0.1:${ACCOUNTS_PREVIEW_PORT:-3033}:3001"
     depends_on:

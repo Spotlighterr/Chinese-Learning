@@ -48,7 +48,8 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
   if (options?.accountsRouter) app.use('/api', (req, res, next) => {
     if (req.method === 'GET' || req.method === 'HEAD') return next()
     const expected = process.env.APP_ORIGIN
-    if (!expected || req.headers.origin !== expected) return res.status(403).json({ error: 'invalid_origin' })
+    const legacy = req.path === '/account/transfer-code' && process.env.LEGACY_ORIGIN && req.headers.origin === process.env.LEGACY_ORIGIN
+    if (!legacy && (!expected || req.headers.origin !== expected)) return res.status(403).json({ error: 'invalid_origin' })
     next()
   })
   if (options?.accountsRouter) app.use('/api/account', options.accountsRouter)
@@ -151,5 +152,11 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
       })
     }
   }
+  app.use((error: unknown, _req: Request, res: Response, next: (error: unknown) => void) => {
+    if (res.headersSent) return next(error)
+    const status = (error as { status?: number }).status ?? 500
+    if (status >= 500) console.error(error)
+    res.status(status).json({ error: status >= 500 ? 'server_error' : 'bad_request' })
+  })
   return app
 }

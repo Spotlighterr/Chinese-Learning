@@ -10,6 +10,8 @@
 
 `sessions(id, created_at)`; `saved_words(session_id, word_id)`; `completed_sentences(session_id, sentence_id)`; `segmentation_attempts(session_id, sentence_id, correct, extra, total, created_at)`. Một phiên tương ứng một trình duyệt có cookie. Server lấy đáp án đúng từ token của câu; frontend gửi các vị trí người học chọn.
 
+Khi bật PostgreSQL có thêm `users`, `auth_sessions`, `guest_sessions`, `signup_invites`, `transfer_codes`, `password_resets`; các bảng tiến độ khóa theo `learner_id` (xem `server/postgres.ts`).
+
 ## Mở rộng sau
 
 Tách nội dung biên tập thành thực thể `Component`, `PhoneticFamily`, `GrammarPattern`, `Lesson`, `Exercise`, `AudioAsset`, `ReviewItem`, `SRSState`, `ErrorRecord`, `HSKStandard` và bảng mapping có phiên bản. Lưu xuất xứ và trạng thái kiểm duyệt cho phân tích ngôn ngữ; phân biệt nghĩa tiếng Trung hiện đại, nghĩa tiếng Việt và quan hệ Hán-Việt.

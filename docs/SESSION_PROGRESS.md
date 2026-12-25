@@ -63,3 +63,11 @@ Không gọi phần này là MVP hoàn chỉnh: frontend chưa nối các API m�
 - Đã triển khai nền monolith PostgreSQL/Valkey cho account API, lưu tiến độ, đăng ký bằng mã mời, đăng nhập/đăng xuất, gộp tiến độ khách cùng host, kiểm tra Origin, giao diện tài khoản và Compose preview riêng.
 - Có lệnh tạo mã mời và migration SQLite snapshot sang PostgreSQL. `npm test`, `npm run typecheck`, `npm run build` qua tại máy làm việc; test tích hợp PostgreSQL/Valkey được thêm vào CI nhưng chưa xác nhận kết quả trên dịch vụ thật.
 - Chưa chuyển production: vẫn cần xác nhận CI, thử trình duyệt, đối chiếu migration trên snapshot thật, giải quyết cookie khác host HTTP IP/HTTPS FQDN, thêm reset password và backup/restore. Xem `docs/MONOLITH_ROADMAP.md` và `docs/ACCOUNT_RUNBOOK.md`.
+
+# Ngày 2026-12-25 — nhánh `feature/monolith-accounts`
+
+- Thêm nội dung: 44 bài/39 câu, thanh điệu, suy luận, ngữ pháp, Hán-Việt, tiến độ theo kỹ năng.
+- Sửa lỗi: đáp án đúng luôn ở đầu, số thứ tự câu `010`, panel tài khoản tràn khỏi màn hình, process crash khi mất Valkey/PostgreSQL, rate limit gộp chung khi không có email, lộ email qua thời gian đăng nhập, advisory dependency làm CI fail.
+- Thêm đổi/đặt lại mật khẩu, đăng xuất mọi thiết bị, xuất/xóa dữ liệu, mã chuyển tiến độ, script sao lưu.
+- Đã kiểm: test với PostgreSQL thật trên máy (gồm migration SQLite), Chrome headless ở 1280px và 390px.
+- **Việc còn lại, cần người:** duyệt ngôn ngữ; thử giọng đọc/micro trên điện thoại thật; đồng ý merge vào `main` (sẽ tự triển khai bản SQLite); cutover PostgreSQL trên Debian; chọn nhà cung cấp email.

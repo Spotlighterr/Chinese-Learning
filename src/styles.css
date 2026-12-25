@@ -16,7 +16,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 [lang="zh-Hans"] { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "SimHei", sans-serif; font-weight: 400; }
 
 .app-shell { min-height: 100vh; max-width: 1660px; margin: auto; padding: 0 34px; }
-.site-header { height: 86px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d6d6ce; gap: 24px; }
+.site-header { min-height: 86px; flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #d6d6ce; gap: 24px; }
 .brand-lockup { display: flex; align-items: center; gap: 13px; white-space: nowrap; }
 .brand-symbol { width: 43px; height: 43px; display: grid; place-items: center; background: #ae4432; color: #fff8ed; font-family: "Microsoft YaHei", sans-serif; font-size: 25px; line-height: 1; }
 .brand-name { font-weight: 750; letter-spacing: -.035em; line-height: 1.1; font-size: 18px; }
@@ -285,7 +285,6 @@ h1 { margin: 17px 0 10px; font-size: clamp(40px, 4.2vw, 69px); line-height: 1.03
 }
 .account-panel { position: relative; font-size: .85rem; }
 .account-panel > summary { cursor: pointer; padding: .45rem .7rem; border: 1px solid currentColor; border-radius: .5rem; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account-panel[open] { z-index: 30; background: #fff; color: #17233b; padding: .5rem; border-radius: .5rem; }
 .account-panel form { display: grid; gap: .6rem; min-width: min(18rem, 80vw); }
 .account-panel label { display: grid; gap: .2rem; }
 .account-panel input { width: 100%; box-sizing: border-box; padding: .5rem; }
@@ -313,3 +312,14 @@ h1 { margin: 17px 0 10px; font-size: clamp(40px, 4.2vw, 69px); line-height: 1.03
 .sound-rows li > strong { min-width: 48px; }
 .sound-rows p { margin: 0; flex: 1 1 260px; }
 .pattern-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.header-right { flex-wrap: wrap; row-gap: 8px; }
+.account-body { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); box-sizing: border-box; width: min(20rem, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; display: grid; gap: .6rem; padding: .8rem; background: #fff; color: #17233b; border: 1px solid #c5c9c0; border-radius: .5rem; }
+.account-body form { min-width: 0; }
+@media (max-width: 700px) { .account-body { right: auto; left: 0; } }
+.course-unit > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.course-unit > summary::before { content: '▸'; }
+.course-unit[open] > summary::before { content: '▾'; }
+.course-unit > summary h3, .course-unit > summary p { margin: 0; }
+.course-unit > summary span { margin-left: auto; }
+.han-viet { margin-top: 12px; }

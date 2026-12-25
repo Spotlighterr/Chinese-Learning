@@ -13,6 +13,7 @@
     "typecheck": "tsc -b && tsc -p tsconfig.server.json",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/server/*.test.js",
     "invite": "node server/create-invite.ts",
+    "reset-password": "node server/reset-password.ts",
     "migrate:sqlite": "node server/migrate-sqlite.ts"
   },
   "dependencies": {

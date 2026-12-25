@@ -58,4 +58,10 @@ export const accountApi = {
   login: (email: string, password: string) => request<{ email: string }>('/api/account/login', 'POST', { email, password }),
   register: (email: string, password: string, inviteCode: string) => request<{ email: string }>('/api/account/register', 'POST', { email, password, inviteCode }),
   logout: () => request<{ ok: boolean }>('/api/account/logout', 'POST', {}),
+  logoutAll: () => request<{ ok: boolean }>('/api/account/logout-all', 'POST', {}),
+  changePassword: (currentPassword: string, newPassword: string) => request<{ ok: boolean }>('/api/account/password', 'POST', { currentPassword, newPassword }),
+  resetPassword: (code: string, password: string) => request<{ ok: boolean }>('/api/account/reset', 'POST', { code, password }),
+  deleteAccount: (password: string) => request<{ ok: boolean }>('/api/account/delete', 'POST', { password }),
+  transferCode: () => request<{ code: string }>('/api/account/transfer-code', 'POST', {}),
+  claim: (code: string) => request<{ ok: boolean }>('/api/account/claim', 'POST', { code }),
 }

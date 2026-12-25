@@ -8,3 +8,4 @@ dist-test
 *.tsbuildinfo
 .env
 *.local
+HSK[1-6]-20*

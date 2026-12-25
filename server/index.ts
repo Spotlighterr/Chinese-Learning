@@ -13,8 +13,12 @@ async function main() {
     if (process.env.NODE_ENV === 'production' && !process.env.VALKEY_URL) throw new Error('VALKEY_URL is required for account rate limiting in production')
     const db = createPostgresStore(process.env.DATABASE_URL)
     await db.init()
-    const cache = process.env.VALKEY_URL ? createClient({ url: process.env.VALKEY_URL }) : undefined
+    // Fail fast while Valkey is away instead of queueing sign-in requests.
+    const cache = process.env.VALKEY_URL ? createClient({ url: process.env.VALKEY_URL, disableOfflineQueue: true }) : undefined
+    cache?.on('error', (error) => console.error('Valkey connection error:', error.message))
     if (cache) await cache.connect()
+    await db.purgeExpired()
+    setInterval(() => db.purgeExpired().catch((error) => console.error(error)), 86400000).unref()
     const accounts = createAccounts(db, cache)
     const app = createApp(db.store, true, { accountsRouter: accounts.router, resolveLearner: async (token, kind) => kind === 'auth' ? (await db.learnerFromAuth(token))?.learner_id : db.learnerFromGuest(token), readiness: async () => { await db.pool.query('SELECT 1'); await cache?.ping() } })
     app.listen(port, () => console.log(`Chinese Decoder API listening on port ${port} (PostgreSQL)`))

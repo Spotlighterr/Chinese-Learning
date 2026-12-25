@@ -11,6 +11,8 @@ Repo chỉ có `AGENTS.md`; chưa có framework, mã ứng dụng, package manag
 - **Lưu trữ:** SQLite của Node tại `.data/`. Cookie HttpOnly tạo phiên học ẩn danh. Các bảng có khóa ngoại và ràng buộc cơ bản cho từ lưu, câu hoàn thành, lần luyện tách từ.
 - **Đường chạy:** `npm run dev` khởi động cả Vite và API; `npm run build` kiểm tra TypeScript, build frontend và backend; `npm start` phục vụ bản build.
 
+- **Tài khoản (tùy chọn):** có `DATABASE_URL` thì dùng PostgreSQL và bật `/api/account`; Valkey giữ bộ đếm giới hạn đăng nhập. Không có thì chạy SQLite ẩn danh. Xem `docs/ACCOUNT_RUNBOOK.md`.
+
 ## Quyết định và giới hạn
 
 Website hiện là lát cắt cục bộ. Cookie ẩn danh không phải tài khoản và không đồng bộ giữa thiết bị. Chưa có người dùng, quyền truy cập, API nội dung hay công cụ biên tập. `node:sqlite` trên Node 24 còn ở giai đoạn phát triển của Node; cần đánh giá lại khi triển khai quy mô lớn. Trước khi công khai, bổ sung xác thực, chính sách cookie/HTTPS, migration và backup. Dữ liệu seed cần kiểm duyệt ngôn ngữ.

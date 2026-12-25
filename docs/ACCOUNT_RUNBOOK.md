@@ -2,7 +2,7 @@
 
 ## Phát triển cục bộ
 
-Không đặt mật khẩu PostgreSQL hoặc `DATABASE_URL` vào Git. Khi có PostgreSQL/Valkey, dùng `DATABASE_URL`, `VALKEY_URL`, `APP_ORIGIN=http://localhost:5173`, `REGISTRATION_MODE=invite` và chạy `npm run dev`. Vite chuyển tiếp `/api` sang Express như hiện tại. `npm run invite` tạo mã dùng một lần, hạn 7 ngày. `REGISTRATION_MODE=open` chỉ dùng trong môi trường thử nghiệm có kiểm soát.
+Không đặt mật khẩu PostgreSQL hoặc `DATABASE_URL` vào Git. Khi có PostgreSQL/Valkey, dùng `DATABASE_URL`, `VALKEY_URL`, `APP_ORIGIN=http://localhost:5173`, `REGISTRATION_MODE=invite` và chạy `npm run dev`. Vite chuyển tiếp `/api` sang Express như hiện tại. `npm run invite` tạo mã dùng một lần, hạn 7 ngày (trong container xem mục Vận hành). `REGISTRATION_MODE=open` chỉ dùng trong môi trường thử nghiệm có kiểm soát.
 
 ## Preview Docker tách biệt
 
@@ -15,12 +15,30 @@ Không đặt mật khẩu PostgreSQL hoặc `DATABASE_URL` vào Git. Khi có Po
 3. Đối chiếu số dòng từng bảng, tiến độ của các tài khoản mẫu và khả năng đăng nhập/ôn tập. Tạo bản sao lưu PostgreSQL bằng `pg_dump` và thử khôi phục vào DB thử nghiệm trước cutover.
 4. Chỉ chuyển HTTPS khi đã xử lý cookie khác host giữa địa chỉ IP cũ và FQDN mới. Trong thời gian chuyển tiếp phải giữ đường truy cập guest cũ để học viên nhận tiến độ.
 
+## Vận hành trong container
+
+Image production chỉ chứa mã đã build, nên không dùng `npm run` bên trong. Đặt `C="docker compose -f deploy/docker-compose.accounts.yml"` rồi:
+
+| Việc | Lệnh |
+| --- | --- |
+| Tạo mã mời | `$C exec web node dist-server/server/create-invite.js` |
+| Cấp mã đặt lại mật khẩu (hạn 1 giờ) | `$C exec web node dist-server/server/reset-password.js <email>` |
+| Chuyển snapshot SQLite | copy file vào container bằng `$C cp`, rồi `$C exec web node dist-server/server/migrate-sqlite.js <file> [--execute]` |
+| Sao lưu và thử phục hồi | `deploy/backup-postgres.sh <thư-mục>` |
+
+Chỉ cấp mã đặt lại sau khi đã xác nhận đúng người qua kênh khác. Script sao lưu **chưa được chạy trên server**, và chưa có timer định kỳ hay bản sao ngoài máy.
+
+## Chuyển tiến độ khách giữa hai địa chỉ
+
+Cookie của `http://100.80.180.36:3031` không sang được địa chỉ HTTPS. Khi cutover, địa chỉ HTTP cũ phải chạy cùng ứng dụng, cùng database, với `LEGACY_ORIGIN=http://100.80.180.36:3031` (chỉ mở riêng yêu cầu lấy mã). Học viên bấm **Lấy mã chuyển tiến độ** ở địa chỉ cũ, đăng nhập ở địa chỉ mới rồi nhập mã trong 15 phút. Compose preview hiện chỉ bind loopback; việc bind thêm IP Tailscale cần làm lúc cutover.
+
 ## Biến môi trường
 
 - `DATABASE_URL`: bật PostgreSQL và account API; thiếu biến này ứng dụng vẫn chạy SQLite cũ.
 - `VALKEY_URL`: bắt buộc ở production PostgreSQL cho rate limit.
 - `APP_ORIGIN`: origin HTTPS chính xác, dùng để từ chối POST khác origin.
+- `LEGACY_ORIGIN`: tùy chọn, chỉ dùng trong giai đoạn chuyển địa chỉ.
 - `COOKIE_SECURE=true`: bắt buộc ở production PostgreSQL; cookie đăng nhập dùng tên `__Host-decoder_auth`.
 - `REGISTRATION_MODE=invite`: mặc định; mã mời được lưu dạng SHA-256, mật khẩu lưu Argon2id.
 
-Chưa có email reset password, mã chuyển guest khác host hoặc công cụ vận hành backup tự động. Không dùng stack này cho học viên thật trước khi hoàn thành và thử các mục đó.
+Chưa có email: đặt lại mật khẩu đi qua quản trị viên. Sau reverse proxy, giới hạn theo IP tính chung cho mọi người (200 lần/15 phút); giới hạn theo email là 15 lần/15 phút.

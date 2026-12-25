@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS learning_profiles (learner_id text PRIMARY KEY REFERE
 CREATE TABLE IF NOT EXISTS exercise_attempts (id bigserial PRIMARY KEY, learner_id text NOT NULL REFERENCES learners(id), lesson_id text NOT NULL, exercise_id text NOT NULL, correct boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS completed_lessons (learner_id text NOT NULL REFERENCES learners(id), lesson_id text NOT NULL, completed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (learner_id, lesson_id));
 CREATE TABLE IF NOT EXISTS review_items (learner_id text NOT NULL REFERENCES learners(id), word_id text NOT NULL, repetitions integer NOT NULL DEFAULT 0, interval_days integer NOT NULL DEFAULT 0, ease double precision NOT NULL DEFAULT 2.5, due_at bigint NOT NULL, PRIMARY KEY (learner_id, word_id));
+CREATE TABLE IF NOT EXISTS transfer_codes (code_hash text PRIMARY KEY, learner_id text NOT NULL REFERENCES learners(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS password_resets (code_hash text PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
 CREATE INDEX IF NOT EXISTS review_due_idx ON review_items (learner_id, due_at);
 CREATE INDEX IF NOT EXISTS attempts_learner_idx ON segmentation_attempts (learner_id);
 CREATE INDEX IF NOT EXISTS exercise_learner_idx ON exercise_attempts (learner_id);
@@ -27,6 +29,8 @@ CREATE INDEX IF NOT EXISTS exercise_learner_idx ON exercise_attempts (learner_id
 
 export function createPostgresStore(connectionString: string) {
   const pool = new Pool({ connectionString, max: 10 })
+  // An idle connection dropped by the server must not take the process down.
+  pool.on('error', (error) => console.error('PostgreSQL connection error:', error.message))
   const init = () => pool.query(schema)
   const q = (sql: string, values: unknown[] = []) => pool.query(sql, values)
   const store: LearningStore = {
@@ -119,5 +123,11 @@ export function createPostgresStore(connectionString: string) {
     const row = (await q('SELECT u.learner_id,u.id,u.email FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now()', [hashToken(token)])).rows[0]
     return row as { learner_id: string; id: string; email: string } | undefined
   }
-  return { pool, init, store, learnerFromGuest, learnerFromAuth }
+  async function purgeExpired() {
+    await q('DELETE FROM auth_sessions WHERE expires_at<now()')
+    await q('DELETE FROM transfer_codes WHERE expires_at<now()')
+    await q('DELETE FROM password_resets WHERE expires_at<now()')
+    await q('DELETE FROM signup_invites WHERE used_by IS NULL AND expires_at<now()')
+  }
+  return { pool, init, store, learnerFromGuest, learnerFromAuth, purgeExpired }
 }

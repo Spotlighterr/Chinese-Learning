@@ -18,6 +18,8 @@ await db.init()
 const client = await db.pool.connect()
 try {
   await client.query('BEGIN')
+  // SQLite CURRENT_TIMESTAMP values are UTC without a zone.
+  await client.query("SET LOCAL TIME ZONE 'UTC'")
   await client.query('SELECT pg_advisory_xact_lock(5130125)')
   await client.query('CREATE TABLE IF NOT EXISTS migration_runs (name text PRIMARY KEY, completed_at timestamptz NOT NULL DEFAULT now())')
   if ((await client.query("SELECT 1 FROM migration_runs WHERE name='sqlite-v1'")).rowCount) throw new Error('sqlite-v1 migration already completed')

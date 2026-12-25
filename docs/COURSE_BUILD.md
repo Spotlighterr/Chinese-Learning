@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 
-Phiên bản dữ liệu `foundation-2026-10` có 4 cụm, 12 bài, 12 câu và 30 câu hỏi. Đây là phần nhập môn tự biên soạn, chưa được xác nhận là danh mục HSK chính thức. Mục tiêu HSK trong hồ sơ là đích học của người dùng, không phải nhãn chứng nhận cho nội dung hiện có.
+Phiên bản dữ liệu `foundation-2026-12` có 10 cụm, 44 bài và 39 câu, gồm: âm và thanh điệu, giải mã câu, hỏi đáp, con người, nơi chốn/thời gian, sinh hoạt và suy luận từ mới. Kèm 13 mẫu ngữ pháp, trang phát âm và ghi chú Hán-Việt. Nội dung do AI soạn, **chưa được người thạo tiếng Trung duyệt**. Đây là phần nhập môn tự biên soạn, chưa được xác nhận là danh mục HSK chính thức. Mục tiêu HSK trong hồ sơ là đích học của người dùng, không phải nhãn chứng nhận cho nội dung hiện có.
 
 ## Thứ tự triển khai
 
@@ -13,6 +13,7 @@ Phiên bản dữ liệu `foundation-2026-10` có 4 cụm, 12 bài, 12 câu và 
 
 ## Quy tắc dữ liệu và phát hành
 
+- `src/data/foundation.ts` chứa chữ, từ, câu; `lesson-builders.ts` sinh bài từ câu; `grammar.ts`, `phonetics.ts`, `hanviet.ts` là dữ liệu tham khảo.
 - `src/data/course.ts` là thứ tự bài được phát hành; mỗi mã bài xuất hiện đúng một lần. Tiến độ lưu bằng ID ổn định để mở rộng mà không làm mất dữ liệu cũ.
 - Nội dung Trung Quốc và giải thích `vi-VN`/`en-US` nằm trong dữ liệu, không viết riêng trong UI. Bài học phải có đủ dữ liệu tham chiếu và vượt kiểm tra toàn vẹn trước khi phát hành.
 - Không chép nguyên đề cương hoặc ngân hàng câu hỏi bên thứ ba vào sản phẩm nếu chưa xác định quyền sử dụng.

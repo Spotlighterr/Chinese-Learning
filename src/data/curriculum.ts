@@ -1,3 +1,5 @@
+import { characterAnalysis, extraCharacters, extraComponents, extraFamilies, extraSentences, extraWords, phraseCharacters, phraseWords } from './foundation.ts'
+
 export type Locale = 'vi-VN' | 'en-US'
 export type LocalizedText = Record<Locale, string>
 
@@ -33,7 +35,7 @@ export type Sentence = {
   focus: LocalizedText
 }
 
-export const characters: Record<string, Character> = {
+const baseCharacters: Record<string, Character> = {
   我: { hanzi: '我', pinyin: 'wǒ', meaning: { 'vi-VN': 'tôi', 'en-US': 'I; me' } },
   今: { hanzi: '今', pinyin: 'jīn', meaning: { 'vi-VN': 'nay; hiện tại', 'en-US': 'now; present' } },
   天: { hanzi: '天', pinyin: 'tiān', meaning: { 'vi-VN': 'trời; ngày', 'en-US': 'sky; day' } },
@@ -98,7 +100,12 @@ export const characters: Record<string, Character> = {
   一: { hanzi: '一', pinyin: 'yī', meaning: { 'vi-VN': 'một', 'en-US': 'one' } },
 }
 
+export const characters: Record<string, Character> = Object.fromEntries(
+  Object.entries({ ...baseCharacters, ...extraCharacters, ...phraseCharacters }).map(([hanzi, item]) => [hanzi, { ...item, ...characterAnalysis[hanzi] }]),
+)
+
 export const components: Record<string, { meaning: LocalizedText }> = {
+  ...extraComponents,
   讠: { meaning: { 'vi-VN': 'lời nói', 'en-US': 'speech' } },
   忄: { meaning: { 'vi-VN': 'tâm trí, cảm xúc', 'en-US': 'mind, emotion' } },
   氵: { meaning: { 'vi-VN': 'nước', 'en-US': 'water' } },
@@ -106,7 +113,8 @@ export const components: Record<string, { meaning: LocalizedText }> = {
   青: { meaning: { 'vi-VN': 'gợi âm trong nhóm qing', 'en-US': 'sound clue in the qing family' } },
 }
 
-export const phoneticFamilies = {
+export const phoneticFamilies: Record<string, { key: string; members: string[]; note: LocalizedText }> = {
+  ...extraFamilies,
   qing: {
     key: '青',
     members: ['请', '情', '清', '晴'],
@@ -115,9 +123,11 @@ export const phoneticFamilies = {
       'en-US': 'All contain 青. The left side hints at meaning; 青 offers a sound clue, not a guaranteed tone.',
     },
   },
-} as const
+}
 
 export const words: Record<string, Word> = {
+  ...extraWords,
+  ...phraseWords,
   wo: { id: 'wo', hanzi: '我', pinyin: 'wǒ', meaning: { 'vi-VN': 'tôi', 'en-US': 'I; me' } },
   jintian: { id: 'jintian', hanzi: '今天', pinyin: 'jīntiān', meaning: { 'vi-VN': 'hôm nay', 'en-US': 'today' } },
   xiawu: { id: 'xiawu', hanzi: '下午', pinyin: 'xiàwǔ', meaning: { 'vi-VN': 'buổi chiều', 'en-US': 'afternoon' } },
@@ -150,7 +160,7 @@ export const words: Record<string, Word> = {
   xingqiyi: { id: 'xingqiyi', hanzi: '星期一', pinyin: 'xīngqīyī', meaning: { 'vi-VN': 'thứ Hai', 'en-US': 'Monday' } },
 }
 
-export const sentences: Sentence[] = [
+const baseSentences: Sentence[] = [
   {
     id: 'hello', tokens: ['ni', 'hao'], focusWordId: 'ni',
     translation: { 'vi-VN': 'Xin chào.', 'en-US': 'Hello.' },
@@ -230,6 +240,8 @@ export const sentences: Sentence[] = [
     focus: { 'vi-VN': 'So sánh gợi nghĩa và gợi âm trong 晴.', 'en-US': 'Compare the meaning and sound clues in 晴.' },
   },
 ]
+
+export const sentences: Sentence[] = [...baseSentences, ...extraSentences]
 
 export function sentenceHanzi(sentence: Sentence): string {
   return sentence.tokens.map((id) => words[id].hanzi).join('') + (sentence.punctuation ?? '。')

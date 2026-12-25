@@ -10,8 +10,8 @@ const copy = {
 } as const
 
 const courseCopy = {
-  'vi-VN': { recommended: 'Bài tiếp theo', openDecoder: 'Mở câu trong bộ phân tích', typingHint: 'Gõ chữ Hán bằng bộ gõ Pinyin. Có thể bỏ dấu câu.', playSentence: 'Nghe câu', showListeningText: 'Hiện chữ để hỗ trợ' },
-  'en-US': { recommended: 'Up next', openDecoder: 'Open in Sentence Decoder', typingHint: 'Type Hanzi with a Pinyin IME. Punctuation is optional.', playSentence: 'Play sentence', showListeningText: 'Show text for help' },
+  'vi-VN': { recommended: 'Bài tiếp theo', openDecoder: 'Mở câu trong bộ phân tích', typingHint: 'Gõ chữ Hán bằng bộ gõ Pinyin. Có thể bỏ dấu câu.', playSentence: 'Nghe câu', showListeningText: 'Hiện chữ để hỗ trợ', skills: 'Tiến độ theo kỹ năng', 'skill-meaning': 'Hiểu nghĩa', 'skill-pinyin': 'Pinyin', 'skill-component': 'Cấu tạo chữ', 'skill-grammar': 'Ngữ pháp', 'skill-inference': 'Suy luận', 'skill-sentence-order': 'Trật tự câu', 'skill-hanzi-typing': 'Gõ chữ Hán', 'skill-listening': 'Nghe hiểu', 'skill-tone': 'Thanh điệu và âm' },
+  'en-US': { recommended: 'Up next', openDecoder: 'Open in Sentence Decoder', typingHint: 'Type Hanzi with a Pinyin IME. Punctuation is optional.', playSentence: 'Play sentence', showListeningText: 'Show text for help', skills: 'Progress by skill', 'skill-meaning': 'Meaning', 'skill-pinyin': 'Pinyin', 'skill-component': 'Character structure', 'skill-grammar': 'Grammar', 'skill-inference': 'Inference', 'skill-sentence-order': 'Word order', 'skill-hanzi-typing': 'Hanzi typing', 'skill-listening': 'Listening', 'skill-tone': 'Tones and sounds' },
 } as const
 
 export type LearningKey = keyof typeof copy['vi-VN'] | keyof typeof courseCopy['vi-VN']

@@ -116,11 +116,11 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
     } else if (exercise.kind === 'order') {
       if (!Array.isArray(answer) || answer.length !== exercise.wordIds.length || new Set(answer).size !== answer.length ||
         answer.some((id) => typeof id !== 'string' || !exercise.wordIds.includes(id))) return res.status(400).json({ error: 'invalid_answer' })
-      correct = answer.every((id, index) => id === exercise.correctOrder[index])
+      correct = [exercise.correctOrder, ...exercise.alternatives ?? []].some((order) => answer.every((id, index) => id === order[index]))
     } else {
       if (typeof answer !== 'string' || answer.length > 80 || !answer.trim()) return res.status(400).json({ error: 'invalid_answer' })
       const normalize = (value: string) => value.normalize('NFC').replace(/[\s\p{P}]/gu, '')
-      correct = normalize(answer) === normalize(exercise.answer)
+      correct = [exercise.answer, ...exercise.accept ?? []].some((accepted) => normalize(answer) === normalize(accepted))
     }
     const id = await sessionId(req, res, store, options?.resolveLearner)
     await store.addExerciseAttempt(id, lessonId, exerciseId, correct, lesson.exercises.length)

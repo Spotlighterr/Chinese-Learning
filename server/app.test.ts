@@ -5,7 +5,9 @@ import { createApp } from './app.ts'
 import { createStore } from './db.ts'
 import type { Progress } from './db.ts'
 import { contentMatch } from '../src/speaking-score.ts'
-import { characters, sentenceHanzi, sentences, words } from '../src/data/curriculum.ts'
+import { characters, components, phoneticFamilies, sentenceHanzi, sentences, words } from '../src/data/curriculum.ts'
+import { grammarPatterns } from '../src/data/grammar.ts'
+import { hanViet } from '../src/data/hanviet.ts'
 import { lessons } from '../src/data/lessons.ts'
 import { courseLessonIds, courseUnits } from '../src/data/course.ts'
 
@@ -32,7 +34,11 @@ test('course content has complete references and translations', () => {
   }
   const exerciseIds = new Set<string>()
   for (const lesson of lessons) {
-    assert.ok(sentenceIds.has(lesson.sentenceId), lesson.id)
+    if (lesson.sentenceId) assert.ok(sentenceIds.has(lesson.sentenceId), lesson.id)
+    for (const exercise of lesson.exercises) {
+      if (exercise.kind === 'listen-choice') assert.ok(exercise.say || lesson.sentenceId, exercise.id)
+      if (exercise.kind === 'order') for (const order of [exercise.correctOrder, ...exercise.alternatives ?? []]) assert.deepEqual([...order].sort(), [...exercise.wordIds].sort(), exercise.id)
+    }
     assert.ok(lesson.exercises.length, lesson.id)
     for (const locale of ['vi-VN', 'en-US'] as const) assert.ok(lesson.title[locale].trim(), lesson.id)
     for (const exercise of lesson.exercises) {
@@ -50,6 +56,15 @@ test('course content has complete references and translations', () => {
       if (exercise.kind === 'input') assert.ok(exercise.answer.trim(), exercise.id)
     }
   }
+})
+
+test('reference material points at real content', () => {
+  for (const pattern of grammarPatterns) for (const id of pattern.sentenceIds) assert.ok(sentences.some((sentence) => sentence.id === id), `${pattern.id}: ${id}`)
+  for (const id of Object.keys(hanViet)) assert.ok(words[id], id)
+  for (const family of Object.values(phoneticFamilies)) for (const member of family.members) assert.ok(characters[member], member)
+  for (const character of Object.values(characters)) for (const part of character.components ?? []) assert.ok(components[part.component], `${character.hanzi}: ${part.component}`)
+  for (const sentence of sentences) assert.ok(sentence.tokens.includes(sentence.focusWordId), sentence.id)
+  for (const word of Object.values(words)) assert.ok(word.hanzi && word.pinyin, word.id)
 })
 
 test('speech content score compares recognized Hanzi and ignores punctuation', () => {

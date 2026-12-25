@@ -1,4 +1,5 @@
 import { characters, components, phoneticFamilies, relatedWords, type Locale, type Word } from '../data/curriculum'
+import { hanViet } from '../data/hanviet'
 import { t } from '../i18n'
 
 type Props = {
@@ -74,6 +75,8 @@ export function Inspector({ locale, word, activeCharacter, saved, busy, onCharac
   }
 
   const related = relatedWords(word.hanzi, word.id)
+  const reading = hanViet[word.id]
+  const strength = { strong: 'hvStrong', partial: 'hvPartial', misleading: 'hvMisleading' } as const
   return (
     <aside className="inspector" aria-label={t(locale, 'inspectWord')}>
       <div className="inspector-topline"><span className="eyebrow">{t(locale, 'inspectWord')}</span><span className="inspector-index" lang="zh-Hans">词 / 字</span></div>
@@ -85,6 +88,7 @@ export function Inspector({ locale, word, activeCharacter, saved, busy, onCharac
       <button className={saved ? 'save-button saved' : 'save-button'} onClick={onSave} disabled={busy}>
         <span aria-hidden="true">{saved ? '✓' : '+'}</span> {t(locale, saved ? 'unsaveWord' : 'saveWord')}
       </button>
+      {reading && <p className={`han-viet ${reading.strength}`}><strong>{t(locale, 'hanViet')}: {reading.reading}</strong> <span>{t(locale, strength[reading.strength])}</span><br />{reading.note[locale]}</p>}
       {word.note && <p className="word-note">{word.note[locale]}</p>}
 
       <section className="inspector-section">

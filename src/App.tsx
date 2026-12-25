@@ -5,6 +5,7 @@ import { LearningFlow } from './components/LearningFlow'
 import { SegmentationPractice } from './components/SegmentationPractice'
 import { SpeakingPractice } from './components/SpeakingPractice'
 import { AccountPanel } from './components/AccountPanel'
+import { GrammarView, SoundsView } from './components/Reference'
 import { sentenceHanzi, sentences, words, type Locale } from './data/curriculum'
 import { t } from './i18n'
 
@@ -33,6 +34,7 @@ export default function App() {
   const [apiError, setApiError] = useState(false)
   const [busy, setBusy] = useState(false)
 
+  const [page, setPage] = useState<'study' | 'sounds' | 'grammar'>('study')
   const sentence = sentences[sentenceIndex]
   const selectedWord = words[selectedWordId]
   const completed = progress?.completedSentenceIds.includes(sentence.id) ?? false
@@ -90,7 +92,7 @@ export default function App() {
       <div className="brand-lockup"><span className="brand-symbol" aria-hidden="true">解</span><span className="brand-name">{t(locale, 'appName')}<small>{t(locale, 'tagline')}</small></span></div>
       <div className="header-right">
         <AccountPanel locale={locale} onChange={async () => { setProgress(await progressApi.get()) }} />
-        <span className="header-module">01 / {t(locale, 'title')}</span>
+        <nav className="page-nav">{([['study', 'navStudy'], ['sounds', 'navSounds'], ['grammar', 'navGrammar']] as const).map(([id, key]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>{t(locale, key)}</button>)}</nav>
         <label className="language-switch"><span>{t(locale, 'explanationLanguage')}</span>
           <select value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
             <option value="vi-VN">{t(locale, 'vietnamese')}</option>
@@ -101,6 +103,9 @@ export default function App() {
     </header>
 
     <main>
+      {page === 'sounds' && <SoundsView locale={locale} />}
+      {page === 'grammar' && <GrammarView locale={locale} onOpenSentence={(id) => { chooseSentence(sentences.findIndex((item) => item.id === id)); setPage('study'); requestAnimationFrame(() => document.querySelector('.decoder-card')?.scrollIntoView()) }} />}
+      <div hidden={page !== 'study'}>
       <section className="intro-section">
         <div><div className="eyebrow intro-eyebrow"><span className="eyebrow-line" /> {t(locale, 'module')} · MANDARIN DECODER</div>
           <h1>{t(locale, 'title')}<span className="title-period">.</span></h1>
@@ -122,7 +127,7 @@ export default function App() {
           <div className="sidebar-heading"><span className="eyebrow">{t(locale, 'lessonList')}</span><span>01 — {String(sentences.length).padStart(2, '0')}</span></div>
           <div className="sentence-list">
             {sentences.map((item, index) => <button key={item.id} className={index === sentenceIndex ? 'sentence-link active' : 'sentence-link'} onClick={() => chooseSentence(index)} aria-current={index === sentenceIndex ? 'page' : undefined}>
-              <span className="sentence-link-number">0{index + 1}</span>
+              <span className="sentence-link-number">{String(index + 1).padStart(2, '0')}</span>
               <span className="sentence-link-body"><strong lang="zh-Hans">{sentenceHanzi(item)}</strong><small>{item.focus[locale]}</small></span>
               <span className="sentence-link-mark" aria-hidden="true">{progress?.completedSentenceIds.includes(item.id) ? '✓' : '↗'}</span>
             </button>)}
@@ -132,7 +137,7 @@ export default function App() {
 
         <div className="learning-column">
           <section className="decoder-card" aria-labelledby="decoder-heading">
-            <div className="decoder-header"><div><span className="eyebrow">{t(locale, 'lessonNumber')} 0{sentenceIndex + 1} / 0{sentences.length}</span><h2 id="decoder-heading">{t(locale, 'viewing')} 0{sentenceIndex + 1}</h2></div><span className="card-corner" aria-hidden="true">↗</span></div>
+            <div className="decoder-header"><div><span className="eyebrow">{t(locale, 'lessonNumber')} {sentenceIndex + 1} / {sentences.length}</span><h2 id="decoder-heading">{t(locale, 'viewing')} {sentenceIndex + 1}</h2></div><span className="card-corner" aria-hidden="true">↗</span></div>
             <p className="sentence-focus"><span>{t(locale, 'lessonFocus')}</span> {sentence.focus[locale]}</p>
             <div className="mode-heading"><span className="eyebrow">{t(locale, 'readingLevel')}</span><span className="mode-count">0{mode + 1} / 04</span></div>
             <div className="mode-picker" role="group" aria-label={t(locale, 'readingLevel')}>
@@ -166,6 +171,7 @@ export default function App() {
         </div>
 
         <Inspector locale={locale} word={selectedWord} activeCharacter={activeCharacter} saved={saved} busy={busy || !progress} onCharacter={setActiveCharacter} onWord={chooseWord} onSave={saveWord} />
+      </div>
       </div>
     </main>
     <footer className="site-footer"><span>CHINESE DECODER / 2026</span><span>汉字 · 词语 · 句子</span></footer>

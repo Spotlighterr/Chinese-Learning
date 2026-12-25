@@ -1,4 +1,6 @@
 import type { LocalizedText } from './curriculum.ts'
+import { sentenceSpecs } from './foundation.ts'
+import { soundLessons, inferenceLessons, sentenceLessons } from './lesson-builders.ts'
 
 type BaseExercise = {
   id: string
@@ -8,7 +10,7 @@ type BaseExercise = {
 
 export type ChoiceExercise = BaseExercise & {
   kind: 'choice'
-  skill: 'meaning' | 'pinyin' | 'component'
+  skill: 'meaning' | 'pinyin' | 'component' | 'grammar' | 'inference'
   options: LocalizedText[]
   correctIndex: number
 }
@@ -18,17 +20,21 @@ export type OrderExercise = BaseExercise & {
   skill: 'sentence-order'
   wordIds: string[]
   correctOrder: string[]
+  alternatives?: string[][]
 }
 
 export type InputExercise = BaseExercise & {
   kind: 'input'
   skill: 'hanzi-typing'
   answer: string
+  accept?: string[]
 }
 
 export type ListeningExercise = BaseExercise & {
   kind: 'listen-choice'
-  skill: 'listening'
+  skill: 'listening' | 'tone'
+  /** Spoken instead of the lesson sentence. */
+  say?: string
   options: LocalizedText[]
   correctIndex: number
 }
@@ -39,11 +45,11 @@ export type Lesson = {
   id: string
   title: LocalizedText
   summary: LocalizedText
-  sentenceId: string
+  sentenceId?: string
   exercises: Exercise[]
 }
 
-export const lessons: Lesson[] = [
+const baseLessons: Lesson[] = [
   {
     id: 'first-greeting',
     title: { 'vi-VN': 'Chào bằng tiếng Trung', 'en-US': 'Say hello in Chinese' },
@@ -182,13 +188,13 @@ export const lessons: Lesson[] = [
       {
         id: 'go-school-order', kind: 'order', skill: 'sentence-order',
         prompt: { 'vi-VN': 'Sắp xếp “Hôm nay tôi đến trường”.', 'en-US': 'Arrange “I go to school today.”' },
-        wordIds: ['xuexiao', 'qu', 'jintian', 'wo'], correctOrder: ['wo', 'jintian', 'qu', 'xuexiao'],
+        wordIds: ['xuexiao', 'qu', 'jintian', 'wo'], correctOrder: ['wo', 'jintian', 'qu', 'xuexiao'], alternatives: [['jintian', 'wo', 'qu', 'xuexiao']],
         explanation: { 'vi-VN': '我 / 今天 / 去 / 学校. Thời gian đứng trước động từ 去.', 'en-US': '我 / 今天 / 去 / 学校. Time comes before the verb 去.' },
       },
       {
         id: 'go-school-type', kind: 'input', skill: 'hanzi-typing',
         prompt: { 'vi-VN': 'Gõ “Hôm nay tôi đến trường” bằng chữ Hán.', 'en-US': 'Type “I go to school today” in Hanzi.' },
-        answer: '我今天去学校',
+        answer: '我今天去学校', accept: ['今天我去学校'],
         explanation: { 'vi-VN': 'Nhớ gõ 学校 liền nhau vì đó là một từ.', 'en-US': 'Keep 学校 together as one word.' },
       },
     ],
@@ -390,3 +396,5 @@ export const lessons: Lesson[] = [
     ],
   },
 ]
+
+export const lessons: Lesson[] = [...soundLessons, ...baseLessons, ...sentenceLessons(sentenceSpecs), ...inferenceLessons]

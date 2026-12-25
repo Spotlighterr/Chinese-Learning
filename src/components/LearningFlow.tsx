@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { progressApi, type LearningProfile, type Progress } from '../api/progress'
 import { sentenceHanzi, sentences, words, type Locale } from '../data/curriculum'
-import { lessons } from '../data/lessons'
+import { lessons, type Exercise } from '../data/lessons'
 import { courseUnits, recommendedLessonId } from '../data/course'
 import { lt } from '../learning-i18n'
 import { speakChinese } from '../speech'
@@ -13,6 +13,27 @@ function firstUnpassedIndex(progress: Progress, lessonIndex: number): number {
   const lesson = lessons[lessonIndex]
   const passed = progress.passedExerciseIdsByLesson[lesson.id] ?? []
   return Math.max(0, lesson.exercises.findIndex((item) => !passed.includes(item.id)))
+}
+
+// Stable per page load, so options do not jump between renders but the right answer has no fixed slot.
+function displayOrder(exerciseId: string, length: number, seed: number): number[] {
+  const rank = (index: number) => {
+    let hash = Math.floor(seed * 1e9)
+    for (const char of `${exerciseId}:${index}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
+    return hash >>> 0
+  }
+  return Array.from({ length }, (_, index) => index).sort((a, b) => rank(a) - rank(b))
+}
+
+function skillTotals(progress: Progress) {
+  const totals = new Map<Exercise['skill'], { passed: number; total: number }>()
+  for (const lesson of lessons) for (const exercise of lesson.exercises) {
+    const entry = totals.get(exercise.skill) ?? { passed: 0, total: 0 }
+    entry.total += 1
+    if (progress.passedExerciseIdsByLesson[lesson.id]?.includes(exercise.id)) entry.passed += 1
+    totals.set(exercise.skill, entry)
+  }
+  return [...totals].map(([skill, entry]) => ({ skill, ...entry }))
 }
 
 export function LearningFlow({ locale, progress, onProgress, onLocale, onOpenSentence }: Props) {
@@ -34,7 +55,9 @@ export function LearningFlow({ locale, progress, onProgress, onLocale, onOpenSen
   const [error, setError] = useState('')
   const lesson = lessons[lessonIndex]
   const exercise = lesson.exercises[exerciseIndex]
-  const lessonSentence = sentences.find((item) => item.id === lesson.sentenceId)!
+  const lessonSentence = sentences.find((item) => item.id === lesson.sentenceId)
+  const spoken = exercise.kind === 'listen-choice' ? exercise.say ?? (lessonSentence ? sentenceHanzi(lessonSentence) : '') : ''
+  const [seed] = useState(() => Math.random())
   const reviewWord = words[due[0]]
   const recommendedId = recommendedLessonId(progress.completedLessonIds)
 
@@ -98,6 +121,9 @@ export function LearningFlow({ locale, progress, onProgress, onLocale, onOpenSen
       <div><span>{lt(locale, 'exercisesProgress')}</span><strong>{progress.completedLessonIds.length}/{lessons.length}</strong><progress max={lessons.length} value={progress.completedLessonIds.length} /></div>
       <div><span>{lt(locale, 'reviewProgress')}</span><strong>{progress.dueReviewCount}</strong><span className="learning-stats-note">{progress.savedWordIds.length} {lt(locale, 'savedProgress')}</span></div>
     </div>
+    <details className="skill-progress"><summary>{lt(locale, 'skills')}</summary>
+      <ul>{skillTotals(progress).map((item) => <li key={item.skill}><span>{lt(locale, `skill-${item.skill}`)}</span><progress max={item.total} value={item.passed} /><strong>{item.passed}/{item.total}</strong></li>)}</ul>
+    </details>
     <div className="learning-nav">
       <button className={view === 'today' ? 'active' : ''} onClick={() => setView('today')}>{lt(locale, 'today')}</button>
       <button className={view === 'review' ? 'active' : ''} onClick={() => setView('review')}>{lt(locale, 'review')} · {progress.dueReviewCount}</button>
@@ -118,8 +144,8 @@ export function LearningFlow({ locale, progress, onProgress, onLocale, onOpenSen
     </div>}
     {view === 'today' && <div className="learning-panel">
       <div className="learning-top"><div><span className="eyebrow">{lt(locale, 'lesson')} {lessonIndex + 1} / {lessons.length}</span><h2>{lesson.title[locale]}</h2><p>{lesson.summary[locale]}</p></div><strong>{progress.completedLessonIds.length}/{lessons.length} {lt(locale, 'lessonProgress')}</strong></div>
-      <div className="course-path">{courseUnits.map((unit) => <div className="course-unit" key={unit.id}>
-        <div className="course-unit-heading"><h3>{unit.title[locale]}</h3><p>{unit.summary[locale]}</p></div>
+      <div className="course-path">{courseUnits.map((unit) => <details className="course-unit" key={unit.id} open={unit.lessonIds.includes(lesson.id) || undefined}>
+        <summary className="course-unit-heading"><h3>{unit.title[locale]}</h3><p>{unit.summary[locale]}</p><span>{unit.lessonIds.filter((id) => progress.completedLessonIds.includes(id)).length}/{unit.lessonIds.length}</span></summary>
         <div className="lesson-choices">{unit.lessonIds.map((id) => {
           const index = lessons.findIndex((item) => item.id === id)
           const item = lessons[index]
@@ -128,11 +154,11 @@ export function LearningFlow({ locale, progress, onProgress, onLocale, onOpenSen
             <span>{item.title[locale]}{id === recommendedId && <small>{lt(locale, 'recommended')}</small>}</span><span>{progress.completedLessonIds.includes(id) ? '✓' : `${passed}/${item.exercises.length}`}</span>
           </button>
         })}</div>
-      </div>)}</div>
-      <button className="learning-text" onClick={() => onOpenSentence(lesson.sentenceId)}>{lt(locale, 'openDecoder')} →</button>
+      </details>)}</div>
+      {lessonSentence && <button className="learning-text" onClick={() => onOpenSentence(lessonSentence.id)}>{lt(locale, 'openDecoder')} →</button>}
       <div className="exercise-box"><span className="eyebrow">{lt(locale, 'exercise')} {exerciseIndex + 1} / {lesson.exercises.length}</span><h3>{exercise.prompt[locale]}</h3>
-        {exercise.kind === 'listen-choice' && <div className="listening-controls"><button className="learning-primary" onClick={() => { if (!speakChinese(sentenceHanzi(lessonSentence))) setListeningTranscript(true) }}>🔊 {lt(locale, 'playSentence')}</button><button className="learning-text" onClick={() => setListeningTranscript(true)}>{lt(locale, 'showListeningText')}</button>{listeningTranscript && <strong lang="zh-Hans">{sentenceHanzi(lessonSentence)}</strong>}</div>}
-        {exercise.kind === 'choice' || exercise.kind === 'listen-choice' ? <div className="answer-options">{exercise.options.map((option, index) => <button key={index} className={choice === index ? 'active' : ''} aria-pressed={choice === index} onClick={() => { setChoice(index); setFeedback(null) }}>{option[locale]}</button>)}</div>
+        {exercise.kind === 'listen-choice' && <div className="listening-controls"><button className="learning-primary" onClick={() => { if (!speakChinese(spoken)) setListeningTranscript(true) }}>🔊 {lt(locale, 'playSentence')}</button><button className="learning-text" onClick={() => setListeningTranscript(true)}>{lt(locale, 'showListeningText')}</button>{listeningTranscript && <strong lang="zh-Hans">{spoken}</strong>}</div>}
+        {exercise.kind === 'choice' || exercise.kind === 'listen-choice' ? <div className="answer-options">{displayOrder(exercise.id, exercise.options.length, seed).map((index) => <button key={index} className={choice === index ? 'active' : ''} aria-pressed={choice === index} onClick={() => { setChoice(index); setFeedback(null) }}>{exercise.options[index][locale]}</button>)}</div>
           : exercise.kind === 'order' ? <><p>{lt(locale, 'orderHint')}</p><div className="order-answer" lang="zh-Hans">{order.map((id, index) => <span key={`${id}-${index}`}>{words[id].hanzi}</span>)}</div><div className="answer-options" lang="zh-Hans">{exercise.wordIds.map((id) => <button key={id} disabled={order.includes(id)} onClick={() => { setOrder([...order, id]); setFeedback(null) }}>{words[id].hanzi}</button>)}</div><button className="learning-text" onClick={() => { setOrder([]); setFeedback(null) }}>{lt(locale, 'clear')}</button></>
           : <label className="typing-answer">{lt(locale, 'typingHint')}<input lang="zh-Hans" autoComplete="off" maxLength={80} value={typed} onChange={(event) => { setTyped(event.target.value); setFeedback(null) }} /></label>}
         {feedback !== null && <div className={feedback ? 'exercise-feedback correct' : 'exercise-feedback'} role="status"><strong>{lt(locale, feedback ? 'correct' : 'incorrect')}</strong><p>{exercise.explanation[locale]}</p></div>}

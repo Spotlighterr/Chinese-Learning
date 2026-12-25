@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { createApp } from './app.ts'
 import { createStore } from './db.ts'
 import type { Progress } from './db.ts'
+import { pitchContour, pitchMatch } from '../src/pitch.ts'
 import { contentMatch } from '../src/speaking-score.ts'
 import { characters, components, phoneticFamilies, sentenceHanzi, sentences, words } from '../src/data/curriculum.ts'
 import { buildPractice, hskSizes, type HskExample, type HskWord } from '../src/data/hsk.ts'
@@ -103,6 +104,24 @@ test('sentence practice has one right answer at every level', () => {
       if (question.kind === 'cloze') assert.ok(question.example.hanzi.includes(question.answer))
     }
   }
+})
+
+// A voiced tone whose frequency glides from one pitch to another.
+function glide(from: number, to: number, seconds = 0.5, rate = 22050): Float32Array {
+  const samples = new Float32Array(Math.round(seconds * rate))
+  let phase = 0
+  for (let i = 0; i < samples.length; i++) {
+    phase += 2 * Math.PI * (from + (to - from) * i / samples.length) / rate
+    samples[i] = 0.5 * Math.sin(phase) + 0.2 * Math.sin(2 * phase)
+  }
+  return samples
+}
+
+test('pitch match follows the contour, not the voice register', () => {
+  const rising = pitchContour(glide(180, 280), 22050)
+  assert.ok(pitchMatch(rising, pitchContour(glide(100, 155, 0.7), 22050))! >= 90)
+  assert.ok(pitchMatch(rising, pitchContour(glide(280, 160), 22050))! < 30)
+  assert.equal(pitchMatch(rising, pitchContour(new Float32Array(11025), 22050)), null)
 })
 
 test('speech content score compares recognized Hanzi and ignores punctuation', () => {

@@ -31,3 +31,7 @@ Nút nghe mẫu dùng Speech Synthesis; ghi âm dùng MediaRecorder; đồ thị
 ## 2026-12-25 — Từ vựng HSK lấy từ bộ dữ liệu mở
 
 Gần 5.000 mục không soạn tay: dùng danh sách HSK 2.0, CVDICT, danh sách Hán-Việt và Tatoeba, tái tạo được bằng script. Chọn 2.0 vì khớp bộ giáo trình của người học. Mỗi cấp tải riêng. Mã từ lưu dạng `h<cấp>:<chữ>` nên dùng lại bảng ôn tập, không đổi schema.
+
+## 2026-12-26 — So đường cao độ thay cho chấm phát âm
+
+Chủ dự án đồng ý thay dịch vụ chấm phát âm bằng so khớp đường cao độ với bản thu người thật, chạy trong trình duyệt, không gửi giọng nói ra ngoài.

@@ -165,6 +165,7 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
     const dist = resolve(process.cwd(), 'dist')
     if (existsSync(dist)) {
       app.use(express.static(dist))
+      app.use('/audio', (_req, res) => { res.status(404).end() })
       app.use((req, res, next) => {
         if (req.method !== 'GET') return next()
         return res.sendFile(resolve(dist, 'index.html'))

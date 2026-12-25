@@ -3,7 +3,8 @@ import { progressApi, type Progress } from '../api/progress'
 import type { Locale } from '../data/curriculum'
 import { buildPractice, type PracticeQuestion, hskId, hskLevels, hskPassMark, hskSizes, hskTestSize, loadExamples, loadLevel, parseHskId, splitWords, type HskExample, type HskWord } from '../data/hsk'
 import { ht } from '../hsk-i18n'
-import { speakChinese } from '../speech'
+import { speakChinese, wordFile } from '../speech'
+import { Shadow } from './Shadow'
 
 type Tab = 'learn' | 'words' | 'examples' | 'practice' | 'test'
 type Props = { locale: Locale; progress: Progress; onProgress: (value: Progress) => void }
@@ -101,7 +102,7 @@ function Learn({ level, words, learned, locale, onProgress }: { level: number; w
   </div>
   return <div className="hsk-card">
     <span className="eyebrow">{ht(locale, phase === 'study' ? 'look' : 'recall')} · {index + 1}/{batch.length}</span>
-    {phase === 'study' ? <><WordDetail word={word} locale={locale} /><button type="button" className="learning-primary" onClick={next}>{ht(locale, 'next')}</button></> : <>
+    {phase === 'study' ? <><WordDetail word={word} locale={locale} /><Shadow key={word.hanzi} file={wordFile(word.hanzi)} text={word.hanzi} locale={locale} /><button type="button" className="learning-primary" onClick={next}>{ht(locale, 'next')}</button></> : <>
       <strong className="hsk-big" lang="zh-Hans">{word.hanzi}</strong>
       <div className="answer-options">{options.map((option) => <button key={option.hanzi} type="button" disabled={picked !== null} className={picked === option.hanzi ? 'active' : ''} onClick={() => answer(option)}>{gloss(option, locale)}</button>)}</div>
       {picked !== null && <><p role="status">{ht(locale, picked === word.hanzi ? 'right' : 'wrong')}</p><WordDetail word={word} locale={locale} />

@@ -9,7 +9,7 @@ const vi = {
   testIntro: '20 câu gồm hiểu nghĩa, nghe và gõ chữ Hán. Đúng từ 16 câu là đạt. Đây là bài tự đánh giá từ vựng, không phải đề thi HSK.', startTest: 'Làm bài', passed: 'Đạt', failed: 'Chưa đạt',
   practice: 'Luyện nghe đọc', practiceIntro: '10 câu: nghe câu chọn nghĩa, và điền từ còn thiếu vào câu. Không phải đề thi HSK.', askSentence: 'Nghe câu và chọn nghĩa.', askCloze: 'Chọn từ điền vào chỗ trống.', answerIs: 'Đáp án:',
   askMeaning: 'Từ này nghĩa là gì?', askListen: 'Nghe và chọn nghĩa.', askType: 'Gõ chữ Hán bằng bộ gõ Pinyin.',
-  credit: 'Dữ liệu: CC-CEDICT và CVDICT (CC BY-SA 4.0), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR). Bản dịch tự động có thể còn sai.',
+  credit: 'Dữ liệu: CC-CEDICT và CVDICT (CC BY-SA 4.0), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR). Bản dịch tự động có thể còn sai. Giọng đọc: Audio-CMN, Yue Tan và Chen Wang (CC BY-SA 4.0).',
 }
 const en: typeof vi = {
   title: 'HSK 1–6 vocabulary', lead: 'The HSK 2.0 scale, nearly 5,000 words. Learn ten at a time; words you recall join spaced review.',
@@ -20,7 +20,7 @@ const en: typeof vi = {
   testIntro: '20 questions on meaning, listening and Hanzi typing. 16 correct passes. A vocabulary self-check, not an HSK exam.', startTest: 'Start', passed: 'Passed', failed: 'Not passed',
   practice: 'Sentence practice', practiceIntro: '10 questions: fill in the missing word. Not an HSK exam.', askSentence: 'Listen and choose the meaning.', askCloze: 'Choose the missing word.', answerIs: 'Answer:',
   askMeaning: 'What does this word mean?', askListen: 'Listen and choose the meaning.', askType: 'Type the Hanzi with a Pinyin IME.',
-  credit: 'Data: CC-CEDICT and CVDICT (CC BY-SA 4.0), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR). Machine-assisted translations may contain errors. Examples are in Vietnamese.',
+  credit: 'Data: CC-CEDICT and CVDICT (CC BY-SA 4.0), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR). Machine-assisted translations may contain errors. Examples are in Vietnamese. Voices: Audio-CMN, Yue Tan and Chen Wang (CC BY-SA 4.0).',
 }
 
 export const ht = (locale: Locale, key: keyof typeof vi) => (locale === 'vi-VN' ? vi : en)[key]

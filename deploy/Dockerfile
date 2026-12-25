@@ -1,3 +1,7 @@
+FROM alpine/git:v2.49.1 AS audio
+COPY scripts/fetch-audio.sh /fetch-audio.sh
+RUN sh /fetch-audio.sh /audio
+
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -12,6 +16,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/dist-server ./dist-server
+COPY --from=audio --chown=node:node /audio ./dist/audio
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

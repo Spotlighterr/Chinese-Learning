@@ -19,3 +19,11 @@ Các file `level-*.json` là tác phẩm phái sinh từ CC-CEDICT/CVDICT nên �
 - Nguồn từ có 4.991 mục, ít hơn con số danh nghĩa 5.000.
 - Bảy từ không có trong CVDICT được ghi nghĩa trong script.
 - Từ nhiều âm đọc hiển thị âm thông dụng trước, chọn theo quy tắc trong script.
+
+## Âm thanh
+
+Bản thu người thật từ [Audio-CMN](https://github.com/hugolpz/audio-cmn) commit `3b48e38`, CC BY-SA 4.0: từ HSK do Yue Tan đọc (Nicolas Vion, Hugo Lopez), âm tiết do Chen Wang đọc (Hugo Lopez). Phủ 4.482/4.991 từ; từ còn lại dùng giọng trình duyệt. Không commit vào repo: Dockerfile tải bằng `scripts/fetch-audio.sh`; chạy cục bộ thì `sh scripts/fetch-audio.sh`.
+
+## So khớp phát âm
+
+`src/pitch.ts` so đường cao độ (nửa cung quanh trung vị của chính người nói, căn thời gian bằng DTW). Thử trên 30 âm tiết giữa hai người đọc: đúng thanh xếp đầu 27/30 với hệ số ban đầu, 26/30 sau khi siết thang điểm (trung vị đúng thanh 100, sai thanh 50). Chưa thử với giọng người Việt học tiếng Trung. Không đánh giá phụ âm, nguyên âm.

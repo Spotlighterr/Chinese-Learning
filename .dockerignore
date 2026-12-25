@@ -9,3 +9,4 @@ dist-test
 .env
 *.local
 HSK[1-6]-20*
+public/audio

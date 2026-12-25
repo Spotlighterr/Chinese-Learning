@@ -342,3 +342,12 @@ h1 { margin: 17px 0 10px; font-size: clamp(40px, 4.2vw, 69px); line-height: 1.03
 .hsk-credit { margin-top: 40px; font-size: 12px; color: #68716d; }
 .hsk .answer-options { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
 .hsk .answer-options button { text-align: left; }
+.shadow { display: grid; gap: 8px; width: 100%; }
+.shadow small { color: #68716d; }
+.contour { width: 100%; max-width: 420px; height: 140px; background: rgb(127 127 127 / .08); }
+.contour polyline { fill: none; stroke-width: 3; }
+.contour .model { stroke: #213c31; }
+.contour .own { stroke: #a9452f; stroke-dasharray: 6 4; }
+.key.model { color: #213c31; font-weight: 700; }
+.key.own { color: #a9452f; font-weight: 700; }
+.reference button[aria-pressed='true'] { background: #213c31; color: #fff; }

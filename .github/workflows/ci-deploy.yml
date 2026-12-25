@@ -63,6 +63,8 @@ jobs:
       - name: Health and operator commands
         run: |
           curl --fail --silent http://127.0.0.1:3033/api/health | grep -q '"ok":true'
+          curl --fail --silent -o /dev/null http://127.0.0.1:3033/audio/hsk/cmn-%E8%B0%A2%E8%B0%A2.mp3
+          curl --fail --silent -o /dev/null http://127.0.0.1:3033/audio/syllabs/cmn-ma1.mp3
           docker compose -f deploy/docker-compose.accounts.yml exec -T web node dist-server/server/create-invite.js | grep -Eq '^[a-f0-9]{32}$'
       - name: Back up and restore PostgreSQL
         run: bash deploy/backup-postgres.sh "$RUNNER_TEMP/backup"

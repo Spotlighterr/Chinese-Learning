@@ -42,3 +42,14 @@ Cookie của `http://100.80.180.36:3031` không sang được địa chỉ HTTPS
 - `REGISTRATION_MODE=invite`: mặc định; mã mời được lưu dạng SHA-256, mật khẩu lưu Argon2id.
 
 Chưa có email: đặt lại mật khẩu đi qua quản trị viên. Sau reverse proxy, giới hạn theo IP tính chung cho mọi người (200 lần/15 phút); giới hạn theo email là 15 lần/15 phút.
+
+## Lịch sao lưu hằng ngày
+
+Cài sau khi stack tài khoản chạy trên Debian. File `.env` (không đưa vào Git) cần `POSTGRES_PASSWORD` và `APP_ORIGIN` để Compose đọc được cấu hình.
+
+```sh
+sudo install -m 0644 deploy/systemd/chinese-decoder-backup.* /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now chinese-decoder-backup.timer
+```
+
+Timer chưa được cài trên server. Script không xóa bản cũ và không chép ra ngoài máy.

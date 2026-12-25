@@ -1,0 +1,11 @@
+[Unit]
+Description=Verified PostgreSQL backup for Chinese Decoder accounts
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=spotlighter
+WorkingDirectory=/home/spotlighter/Chineseapp
+EnvironmentFile=/home/spotlighter/Chineseapp/.env
+ExecStart=/usr/bin/bash deploy/backup-postgres.sh /home/spotlighter/chinese-decoder-backups

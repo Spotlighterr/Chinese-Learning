@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { progressApi, type Progress, type SegmentationResult } from './api/progress'
+import { accountApi, progressApi, type Progress, type SegmentationResult } from './api/progress'
 import { Inspector } from './components/Inspector'
 import { LearningFlow } from './components/LearningFlow'
 import { SegmentationPractice } from './components/SegmentationPractice'
 import { SpeakingPractice } from './components/SpeakingPractice'
 import { HskView } from './components/HskView'
 import { AccountPanel } from './components/AccountPanel'
+import { Moved } from './components/Moved'
 import { GrammarView, SoundsView } from './components/Reference'
 import { sentenceHanzi, sentences, words, type Locale } from './data/curriculum'
 import { t } from './i18n'
@@ -36,6 +37,7 @@ export default function App() {
   const [busy, setBusy] = useState(false)
 
   const [page, setPage] = useState<'study' | 'hsk' | 'sounds' | 'grammar'>('study')
+  const [movedTo, setMovedTo] = useState<string | null>(null)
   const sentence = sentences[sentenceIndex]
   const selectedWord = words[selectedWordId]
   const completed = progress?.completedSentenceIds.includes(sentence.id) ?? false
@@ -53,6 +55,12 @@ export default function App() {
     loadInitialProgress().then((value) => { if (current) { setProgress(value); setApiError(false) } })
       .catch(() => { if (current) setApiError(true) })
     return () => { current = false }
+  }, [])
+
+  // Secure account cookies cannot be stored over the old HTTP address.
+  useEffect(() => {
+    if (location.protocol !== 'http:') return
+    accountApi.me().then(({ origin }) => { if (origin?.startsWith('https://')) setMovedTo(origin) }).catch(() => {})
   }, [])
 
   function chooseSentence(index: number) {
@@ -87,6 +95,8 @@ export default function App() {
     setApiError(false)
     return response.result
   }
+
+  if (movedTo) return <Moved locale={locale} origin={movedTo} />
 
   return <div className="app-shell">
     <header className="site-header">

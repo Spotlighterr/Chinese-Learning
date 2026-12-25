@@ -4,9 +4,17 @@
 
 Không đặt mật khẩu PostgreSQL hoặc `DATABASE_URL` vào Git. Khi có PostgreSQL/Valkey, dùng `DATABASE_URL`, `VALKEY_URL`, `APP_ORIGIN=http://localhost:5173`, `REGISTRATION_MODE=invite` và chạy `npm run dev`. Vite chuyển tiếp `/api` sang Express như hiện tại. `npm run invite` tạo mã dùng một lần, hạn 7 ngày (trong container xem mục Vận hành). `REGISTRATION_MODE=open` chỉ dùng trong môi trường thử nghiệm có kiểm soát.
 
-## Preview Docker tách biệt
+## Production
 
-`deploy/docker-compose.accounts.yml` là stack preview độc lập, bind loopback cổng 3033. Cần `POSTGRES_PASSWORD` và `APP_ORIGIN` HTTPS. Chỉ mở preview qua Tailscale Serve HTTPS riêng; không thay route `8443` đang phục vụ bản ổn định. Stack này chưa được chạy trên Debian và chưa nhận dữ liệu production.
+`deploy/docker-compose.yml` chạy web, PostgreSQL và Valkey. File `deploy/.env` chỉ nằm trên server (quyền 600, không vào Git):
+
+```sh
+POSTGRES_PASSWORD=...
+APP_ORIGIN=https://ubuntuserver01.tailf97613.ts.net:8443
+LEGACY_ORIGIN=http://100.80.180.36:3031
+```
+
+Địa chỉ HTTPS là địa chỉ chính. Địa chỉ HTTP cũ chỉ hiện màn hình “đã chuyển” và nút lấy mã chuyển tiến độ. Volume SQLite `chinese-decoder-data` được giữ nguyên để rollback: revert commit cutover rồi để timer deploy lại; dữ liệu ghi vào PostgreSQL sau cutover sẽ không quay về SQLite.
 
 ## Chuyển SQLite sang PostgreSQL
 
@@ -17,7 +25,7 @@ Không đặt mật khẩu PostgreSQL hoặc `DATABASE_URL` vào Git. Khi có Po
 
 ## Vận hành trong container
 
-Image production chỉ chứa mã đã build, nên không dùng `npm run` bên trong. Đặt `C="docker compose -f deploy/docker-compose.accounts.yml"` rồi:
+Image production chỉ chứa mã đã build, nên không dùng `npm run` bên trong. Đặt `C="docker compose -f deploy/docker-compose.yml"` rồi:
 
 | Việc | Lệnh |
 | --- | --- |
@@ -26,11 +34,11 @@ Image production chỉ chứa mã đã build, nên không dùng `npm run` bên t
 | Chuyển snapshot SQLite | copy file vào container bằng `$C cp`, rồi `$C exec web node dist-server/server/migrate-sqlite.js <file> [--execute]` |
 | Sao lưu và thử phục hồi | `deploy/backup-postgres.sh <thư-mục>` |
 
-Chỉ cấp mã đặt lại sau khi đã xác nhận đúng người qua kênh khác. Script sao lưu **chưa được chạy trên server**, và chưa có timer định kỳ hay bản sao ngoài máy.
+Chỉ cấp mã đặt lại sau khi đã xác nhận đúng người qua kênh khác. Sao lưu chạy hằng ngày trên server; chưa có bản sao ngoài máy.
 
 ## Chuyển tiến độ khách giữa hai địa chỉ
 
-Cookie của `http://100.80.180.36:3031` không sang được địa chỉ HTTPS. Khi cutover, địa chỉ HTTP cũ phải chạy cùng ứng dụng, cùng database, với `LEGACY_ORIGIN=http://100.80.180.36:3031` (chỉ mở riêng yêu cầu lấy mã). Học viên bấm **Lấy mã chuyển tiến độ** ở địa chỉ cũ, đăng nhập ở địa chỉ mới rồi nhập mã trong 15 phút. Compose preview hiện chỉ bind loopback; việc bind thêm IP Tailscale cần làm lúc cutover.
+Cookie của `http://100.80.180.36:3031` không sang được địa chỉ HTTPS. Khi cutover, địa chỉ HTTP cũ phải chạy cùng ứng dụng, cùng database, với `LEGACY_ORIGIN=http://100.80.180.36:3031` (chỉ mở riêng yêu cầu lấy mã). Học viên bấm **Lấy mã chuyển tiến độ** ở địa chỉ cũ, đăng nhập ở địa chỉ mới rồi nhập mã trong 15 phút. 
 
 ## Biến môi trường
 
@@ -45,11 +53,9 @@ Chưa có email: đặt lại mật khẩu đi qua quản trị viên. Sau rever
 
 ## Lịch sao lưu hằng ngày
 
-Cài sau khi stack tài khoản chạy trên Debian. File `.env` (không đưa vào Git) cần `POSTGRES_PASSWORD` và `APP_ORIGIN` để Compose đọc được cấu hình.
-
 ```sh
 sudo install -m 0644 deploy/systemd/chinese-decoder-backup.* /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now chinese-decoder-backup.timer
 ```
 
-Timer chưa được cài trên server. Script không xóa bản cũ và không chép ra ngoài máy.
+Bản sao nằm ở `/home/spotlighter/chinese-decoder-backups`. Script không xóa bản cũ và không chép ra ngoài máy.

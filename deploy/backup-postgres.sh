@@ -4,7 +4,7 @@
 set -euo pipefail
 
 backup_dir=${1:?usage: backup-postgres.sh <backup-dir>}
-compose=(docker compose -f "$(dirname "$0")/docker-compose.accounts.yml" exec -T postgres)
+compose=(docker compose -f "$(dirname "$0")/docker-compose.yml" exec -T postgres)
 mkdir -p "$backup_dir"
 umask 077
 dump="$backup_dir/decoder-$(date -u +%Y%m%dT%H%M%SZ).dump"

@@ -56,21 +56,22 @@ jobs:
     env:
       POSTGRES_PASSWORD: ci-only-password
       APP_ORIGIN: https://decoder.example.test
+      TAILSCALE_IP: 127.0.0.1
     steps:
       - uses: actions/checkout@v6
-      - name: Build and start the accounts stack
-        run: docker compose -f deploy/docker-compose.accounts.yml up -d --build --wait --wait-timeout 180
+      - name: Build and start the production stack
+        run: docker compose -f deploy/docker-compose.yml up -d --build --wait --wait-timeout 180
       - name: Health and operator commands
         run: |
-          curl --fail --silent http://127.0.0.1:3033/api/health | grep -q '"ok":true'
-          curl --fail --silent -o /dev/null http://127.0.0.1:3033/audio/hsk/cmn-%E8%B0%A2%E8%B0%A2.mp3
-          curl --fail --silent -o /dev/null http://127.0.0.1:3033/audio/syllabs/cmn-ma1.mp3
-          docker compose -f deploy/docker-compose.accounts.yml exec -T web node dist-server/server/create-invite.js | grep -Eq '^[a-f0-9]{32}$'
+          curl --fail --silent http://127.0.0.1:3031/api/health | grep -q '"ok":true'
+          curl --fail --silent -o /dev/null http://127.0.0.1:3031/audio/hsk/cmn-%E8%B0%A2%E8%B0%A2.mp3
+          curl --fail --silent -o /dev/null http://127.0.0.1:3031/audio/syllabs/cmn-ma1.mp3
+          docker compose -f deploy/docker-compose.yml exec -T web node dist-server/server/create-invite.js | grep -Eq '^[a-f0-9]{32}$'
       - name: Back up and restore PostgreSQL
         run: bash deploy/backup-postgres.sh "$RUNNER_TEMP/backup"
       - name: Show logs on failure
         if: failure()
-        run: docker compose -f deploy/docker-compose.accounts.yml logs --tail 100
+        run: docker compose -f deploy/docker-compose.yml logs --tail 100
 
   mark-for-deployment:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

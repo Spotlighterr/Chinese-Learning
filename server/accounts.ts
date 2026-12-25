@@ -85,7 +85,7 @@ export function createAccounts(db: Db, cache?: RedisClientType) {
   router.get('/me', async (req, res) => {
     const value = cookie(req, authCookie)
     const user = value && await db.learnerFromAuth(value)
-    res.json(user ? { email: user.email } : { email: null })
+    res.json({ email: user ? user.email : null, origin: process.env.APP_ORIGIN })
   })
   router.post('/register', limit, async (req, res) => {
     const { email, password, inviteCode } = req.body ?? {}

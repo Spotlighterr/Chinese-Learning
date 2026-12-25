@@ -351,3 +351,6 @@ h1 { margin: 17px 0 10px; font-size: clamp(40px, 4.2vw, 69px); line-height: 1.03
 .key.model { color: #213c31; font-weight: 700; }
 .key.own { color: #a9452f; font-weight: 700; }
 .reference button[aria-pressed='true'] { background: #213c31; color: #fff; }
+.moved { max-width: 32rem; margin: 4rem auto; padding: 0 1rem; display: grid; gap: .5rem; justify-items: start; }
+.moved button { cursor: pointer; padding: .5rem .8rem; }
+.moved code { font-size: 1.3rem; user-select: all; }

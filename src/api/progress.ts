@@ -56,7 +56,7 @@ export const progressApi = {
 }
 
 export const accountApi = {
-  me: () => request<{ email: string | null }>('/api/account/me'),
+  me: () => request<{ email: string | null; origin?: string }>('/api/account/me'),
   login: (email: string, password: string) => request<{ email: string }>('/api/account/login', 'POST', { email, password }),
   register: (email: string, password: string, inviteCode: string) => request<{ email: string }>('/api/account/register', 'POST', { email, password, inviteCode }),
   logout: () => request<{ ok: boolean }>('/api/account/logout', 'POST', {}),

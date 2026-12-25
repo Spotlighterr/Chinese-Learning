@@ -28,6 +28,7 @@ Triển khai bằng Docker trên Debian: xem [deploy/README.md](deploy/README.md
 
 ## Đã có
 
+- Từ vựng HSK 1–6 theo thang HSK 2.0 (4.991 từ, nghĩa Việt/Anh, Hán-Việt, giọng đọc tổng hợp), học theo nhóm 10 từ, ôn giãn cách, 506 câu ví dụ, bài tự kiểm tra từng cấp, mẫu ngữ pháp theo cấp. Nguồn và giấy phép: [src/data/hsk/SOURCES.md](src/data/hsk/SOURCES.md).
 - 39 câu phân tích được, 44 bài học theo 10 cụm; bốn mức trợ giúp và luyện tách từ.
 - Bài thanh điệu và âm khó, trang phát âm so với tiếng Việt, 13 mẫu ngữ pháp, ghi chú Hán-Việt, bài đoán từ và chữ mới.
 - Ôn tập giãn cách, tiến độ theo kỹ năng, gõ chữ Hán bằng bộ gõ Pinyin.
@@ -36,6 +37,6 @@ Triển khai bằng Docker trên Debian: xem [deploy/README.md](deploy/README.md
 
 ## Giới hạn hiện tại
 
-Chưa phủ HSK 1–6 và không gắn nhãn cấp HSK. Nội dung chưa được người thạo tiếng Trung duyệt. Điểm giọng nói chỉ đo mức khớp chữ máy nhận dạng được, không chấm thanh điệu. Giọng đọc mẫu phụ thuộc giọng tiếng Trung có sẵn trên thiết bị. Chưa có AI tutor.
+Phần HSK mới phủ từ vựng và mẫu ngữ pháp tiêu biểu; chưa có đề mô phỏng, bài đọc dài hay bài viết. 44 bài học và ngữ pháp do AI soạn, chưa được người thạo tiếng Trung duyệt; nghĩa tiếng Việt HSK phần lớn do máy dịch (CVDICT). Điểm giọng nói chỉ đo mức khớp chữ máy nhận dạng được, không chấm thanh điệu. Giọng đọc mẫu phụ thuộc giọng tiếng Trung có sẵn trên thiết bị. Chưa có AI tutor.
 
 Đọc [AGENTS.md](AGENTS.md) và các tài liệu trong [docs](docs) trước khi phát triển tiếp.

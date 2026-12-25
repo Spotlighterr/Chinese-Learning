@@ -10,9 +10,10 @@
     "rootDir": ".",
     "skipLibCheck": true,
     "strict": true,
+    "resolveJsonModule": true,
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["server/**/*.ts", "src/data/curriculum.ts", "src/data/lessons.ts"],
+  "include": ["server/**/*.ts", "src/data/curriculum.ts", "src/data/lessons.ts", "src/data/hsk.ts", "src/data/hsk/*.json"],
   "exclude": ["server/**/*.test.ts"]
 }

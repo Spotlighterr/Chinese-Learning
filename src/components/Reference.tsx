@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { sentenceHanzi, sentences, type Locale } from '../data/curriculum'
 import { grammarPatterns } from '../data/grammar'
+import { levelPatterns } from '../data/grammar-hsk'
 import { sandhiRules, soundGroups, tones, type SoundRow } from '../data/phonetics'
 import { t } from '../i18n'
 import { speakChinese } from '../speech'
@@ -27,10 +28,19 @@ export function SoundsView({ locale }: { locale: Locale }) {
 }
 
 export function GrammarView({ locale, onOpenSentence }: { locale: Locale; onOpenSentence: (id: string) => void }) {
+  const [level, setLevel] = useState(1)
   return <section className="reference">
     <h1>{t(locale, 'grammarTitle')}</h1>
     <p>{t(locale, 'grammarLead')}</p>
-    {grammarPatterns.map((pattern) => <article key={pattern.id}>
+    <div className="pattern-examples">{[1, 2, 3, 4, 5, 6].map((item) => <button key={item} type="button" aria-pressed={level === item} onClick={() => setLevel(item)}>HSK {item}</button>)}</div>
+    {levelPatterns.filter((item) => item.level === level).map((item) => <article key={item.pattern}>
+      <h2 lang="zh-Hans">{item.pattern}</h2>
+      <p>{locale === 'vi-VN' ? item.vi : item.en}</p>
+      <p><button type="button" lang="zh-Hans" onClick={() => speakChinese(item.example)}>{item.example} 🔊</button></p>
+      <p>{item.pinyin}</p>
+      {locale === 'vi-VN' && <p>{item.translation}</p>}
+    </article>)}
+    {level === 1 && grammarPatterns.map((pattern) => <article key={pattern.id}>
       <h2><span lang="zh-Hans">{pattern.pattern}</span> <small>{pattern.title[locale]}</small></h2>
       <p>{pattern.explain[locale]}</p>
       <p><strong>{t(locale, 'compare')}:</strong> {pattern.compare[locale]}</p>

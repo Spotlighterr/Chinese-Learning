@@ -4,6 +4,7 @@ import { Inspector } from './components/Inspector'
 import { LearningFlow } from './components/LearningFlow'
 import { SegmentationPractice } from './components/SegmentationPractice'
 import { SpeakingPractice } from './components/SpeakingPractice'
+import { HskView } from './components/HskView'
 import { AccountPanel } from './components/AccountPanel'
 import { GrammarView, SoundsView } from './components/Reference'
 import { sentenceHanzi, sentences, words, type Locale } from './data/curriculum'
@@ -34,7 +35,7 @@ export default function App() {
   const [apiError, setApiError] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  const [page, setPage] = useState<'study' | 'sounds' | 'grammar'>('study')
+  const [page, setPage] = useState<'study' | 'hsk' | 'sounds' | 'grammar'>('study')
   const sentence = sentences[sentenceIndex]
   const selectedWord = words[selectedWordId]
   const completed = progress?.completedSentenceIds.includes(sentence.id) ?? false
@@ -92,7 +93,7 @@ export default function App() {
       <div className="brand-lockup"><span className="brand-symbol" aria-hidden="true">解</span><span className="brand-name">{t(locale, 'appName')}<small>{t(locale, 'tagline')}</small></span></div>
       <div className="header-right">
         <AccountPanel locale={locale} onChange={async () => { setProgress(await progressApi.get()) }} />
-        <nav className="page-nav">{([['study', 'navStudy'], ['sounds', 'navSounds'], ['grammar', 'navGrammar']] as const).map(([id, key]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>{t(locale, key)}</button>)}</nav>
+        <nav className="page-nav">{([['study', 'navStudy'], ['hsk', 'navHsk'], ['sounds', 'navSounds'], ['grammar', 'navGrammar']] as const).map(([id, key]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>{t(locale, key)}</button>)}</nav>
         <label className="language-switch"><span>{t(locale, 'explanationLanguage')}</span>
           <select value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
             <option value="vi-VN">{t(locale, 'vietnamese')}</option>
@@ -103,6 +104,7 @@ export default function App() {
     </header>
 
     <main>
+      {page === 'hsk' && progress && <HskView locale={locale} progress={progress} onProgress={setProgress} />}
       {page === 'sounds' && <SoundsView locale={locale} />}
       {page === 'grammar' && <GrammarView locale={locale} onOpenSentence={(id) => { chooseSentence(sentences.findIndex((item) => item.id === id)); setPage('study'); requestAnimationFrame(() => document.querySelector('.decoder-card')?.scrollIntoView()) }} />}
       <div hidden={page !== 'study'}>

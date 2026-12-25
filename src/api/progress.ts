@@ -40,6 +40,8 @@ async function request<T>(url: string, method: 'GET' | 'POST' = 'GET', body?: ob
 }
 
 export const progressApi = {
+  hskTest: (level: number, answers: { hanzi: string; answer: string }[]) =>
+    request<{ score: number; passed: boolean; progress: Progress }>('/api/hsk-test', 'POST', { level, answers }),
   get: () => request<Progress>('/api/progress'),
   saveProfile: (profile: LearningProfile) => request<Progress>('/api/profile', 'POST', profile),
   answerExercise: (lessonId: string, exerciseId: string, answer: number | string[] | string) =>

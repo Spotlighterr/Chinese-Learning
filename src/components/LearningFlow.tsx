@@ -4,6 +4,7 @@ import { sentenceHanzi, sentences, words, type Locale } from '../data/curriculum
 import { lessons, type Exercise } from '../data/lessons'
 import { courseUnits, recommendedLessonId } from '../data/course'
 import { lt } from '../learning-i18n'
+import { loadLevel, parseHskId } from '../data/hsk'
 import { speakChinese } from '../speech'
 
 type View = 'today' | 'review' | 'profile'
@@ -58,7 +59,18 @@ export function LearningFlow({ locale, progress, onProgress, onLocale, onOpenSen
   const lessonSentence = sentences.find((item) => item.id === lesson.sentenceId)
   const spoken = exercise.kind === 'listen-choice' ? exercise.say ?? (lessonSentence ? sentenceHanzi(lessonSentence) : '') : ''
   const [seed] = useState(() => Math.random())
-  const reviewWord = words[due[0]]
+  const [hskWord, setHskWord] = useState<{ id: string; hanzi: string; pinyin: string; meaning: Record<Locale, string> } | null>(null)
+  const reviewWord = words[due[0]] ?? (hskWord && hskWord.id === due[0] ? hskWord : undefined)
+  useEffect(() => {
+    const parsed = due[0] ? parseHskId(due[0]) : null
+    if (!parsed) return
+    let current = true
+    void loadLevel(parsed.level).then((list) => {
+      const found = list.find((item) => item.hanzi === parsed.hanzi)
+      if (current && found) setHskWord({ id: due[0], hanzi: found.hanzi, pinyin: found.pinyin, meaning: { 'vi-VN': found.vi, 'en-US': found.en } })
+    })
+    return () => { current = false }
+  }, [due])
   const recommendedId = recommendedLessonId(progress.completedLessonIds)
 
   function selectLesson(index: number) {

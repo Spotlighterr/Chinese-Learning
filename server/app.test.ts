@@ -6,6 +6,15 @@ import { createStore } from './db.ts'
 import type { Progress } from './db.ts'
 import { contentMatch } from '../src/speaking-score.ts'
 import { characters, components, phoneticFamilies, sentenceHanzi, sentences, words } from '../src/data/curriculum.ts'
+import { hskSizes } from '../src/data/hsk.ts'
+import level1 from '../src/data/hsk/level-1.json' with { type: 'json' }
+import level2 from '../src/data/hsk/level-2.json' with { type: 'json' }
+import level3 from '../src/data/hsk/level-3.json' with { type: 'json' }
+import level4 from '../src/data/hsk/level-4.json' with { type: 'json' }
+import level5 from '../src/data/hsk/level-5.json' with { type: 'json' }
+import level6 from '../src/data/hsk/level-6.json' with { type: 'json' }
+import examples from '../src/data/hsk/examples.json' with { type: 'json' }
+import { levelPatterns } from '../src/data/grammar-hsk.ts'
 import { grammarPatterns } from '../src/data/grammar.ts'
 import { hanViet } from '../src/data/hanviet.ts'
 import { lessons } from '../src/data/lessons.ts'
@@ -65,6 +74,21 @@ test('reference material points at real content', () => {
   for (const character of Object.values(characters)) for (const part of character.components ?? []) assert.ok(components[part.component], `${character.hanzi}: ${part.component}`)
   for (const sentence of sentences) assert.ok(sentence.tokens.includes(sentence.focusWordId), sentence.id)
   for (const word of Object.values(words)) assert.ok(word.hanzi && word.pinyin, word.id)
+})
+
+test('every HSK level has words with Pinyin and Vietnamese meanings', () => {
+  const levels = [level1, level2, level3, level4, level5, level6]
+  assert.deepEqual(levels.map((list) => list.length), hskSizes)
+  const all = levels.flat()
+  assert.equal(new Set(all.map((word) => word.hanzi)).size, all.length)
+  for (const word of all) assert.ok(word.pinyin && word.vi.trim() && word.en.trim(), word.hanzi)
+  for (let level = 1; level <= 6; level++) assert.ok(examples.some((item) => item.level === level), `examples ${level}`)
+})
+
+test('grammar covers every HSK level', () => {
+  for (let level = 2; level <= 6; level++) assert.ok(levelPatterns.filter((item) => item.level === level).length >= 8, `level ${level}`)
+  for (const item of levelPatterns) assert.ok(item.vi && item.en && item.example && item.pinyin && item.translation, item.pattern)
+  assert.equal(new Set(levelPatterns.map((item) => item.pattern)).size, levelPatterns.length)
 })
 
 test('speech content score compares recognized Hanzi and ignores punctuation', () => {
@@ -150,6 +174,16 @@ test('anonymous learner progress persists across API requests and segmentation i
     assert.deepEqual(reloaded.passedExerciseIdsByLesson['see-words'], ['school-meaning', 'study-pinyin', 'water-order'])
     assert.deepEqual(reloaded.passedExerciseIdsByLesson['first-greeting'], ['hello-type', 'hello-listen', 'hello-meaning'])
     assert.equal(reloaded.exerciseAttemptsCount, 7)
+
+    assert.equal((await post('/api/progress/words', { wordId: 'h1:爱', saved: true })).status, 200)
+    assert.equal((await post('/api/progress/words', { wordId: 'h1:不存在', saved: true })).status, 400)
+    const answers = level1.slice(0, 20).map((word, index) => ({ hanzi: word.hanzi, answer: index < 16 ? word.hanzi : 'x' }))
+    const tested = await json<{ score: number; passed: boolean; progress: Progress }>(await post('/api/hsk-test', { level: 1, answers }))
+    assert.equal(tested.score, 16)
+    assert.equal(tested.passed, true)
+    assert.deepEqual(tested.progress.passedExerciseIdsByLesson['hsk-test-1'], ['pass'])
+    assert.equal((await post('/api/hsk-test', { level: 1, answers: answers.slice(1) })).status, 400)
+    assert.equal((await post('/api/hsk-test', { level: 2, answers })).status, 400)
 
     const invalidResponse = await post('/api/progress/words', { wordId: 'not-seed-content', saved: true })
     assert.equal(invalidResponse.status, 400)

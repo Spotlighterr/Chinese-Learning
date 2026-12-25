@@ -323,3 +323,22 @@ h1 { margin: 17px 0 10px; font-size: clamp(40px, 4.2vw, 69px); line-height: 1.03
 .course-unit > summary h3, .course-unit > summary p { margin: 0; }
 .course-unit > summary span { margin-left: auto; }
 .han-viet { margin-top: 12px; }
+.hsk-levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+.hsk-levels button { display: grid; gap: 2px; }
+.reference .hsk-levels button[aria-pressed='true'], .reference .hsk-tabs button[aria-current='page'], .reference .hsk-card button[aria-pressed='true'] { background: #213c31; color: #fff; }
+.hsk-tabs, .hsk-pager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+.hsk-card { display: grid; gap: 12px; justify-items: start; }
+.hsk-big { font-size: 48px; font-weight: 500; }
+.hsk-detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; flex: 1; }
+.hsk-detail small { flex-basis: 100%; color: #68716d; }
+.reference .hsk-speak { border: 0; padding: 0; font-size: 22px; }
+.hsk-pinyin { color: #a9452f; font-weight: 600; }
+.hsk-list { list-style: none; padding: 0; width: 100%; }
+.hsk-list li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgb(127 127 127 / .25); }
+.hsk-search { display: grid; gap: 4px; }
+.hsk-search input, .hsk-card input { font: inherit; padding: 8px; }
+.hsk-sentence { font-size: 30px; margin: 0; }
+.reference .hsk-sentence button { border: 0; padding: 0 2px; font-size: inherit; }
+.hsk-credit { margin-top: 40px; font-size: 12px; color: #68716d; }
+.hsk .answer-options { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
+.hsk .answer-options button { text-align: left; }

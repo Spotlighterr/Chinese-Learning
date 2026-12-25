@@ -27,3 +27,7 @@ Nút nghe mẫu dùng Speech Synthesis; ghi âm dùng MediaRecorder; đồ thị
 - Đáp án trắc nghiệm được trộn ở giao diện; server vẫn chấm theo chỉ số gốc.
 - Khôi phục mật khẩu dùng mã do quản trị viên cấp vì chưa chọn nhà cung cấp email.
 - Chuyển tiến độ giữa hai địa chỉ dùng mã một lần, không chia sẻ cookie.
+
+## 2026-12-25 — Từ vựng HSK lấy từ bộ dữ liệu mở
+
+Gần 5.000 mục không soạn tay: dùng danh sách HSK 2.0, CVDICT, danh sách Hán-Việt và Tatoeba, tái tạo được bằng script. Chọn 2.0 vì khớp bộ giáo trình của người học. Mỗi cấp tải riêng. Mã từ lưu dạng `h<cấp>:<chữ>` nên dùng lại bảng ôn tập, không đổi schema.

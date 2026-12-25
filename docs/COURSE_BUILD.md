@@ -4,6 +4,10 @@
 
 Phiên bản dữ liệu `foundation-2026-12` có 10 cụm, 44 bài và 39 câu, gồm: âm và thanh điệu, giải mã câu, hỏi đáp, con người, nơi chốn/thời gian, sinh hoạt và suy luận từ mới. Kèm 13 mẫu ngữ pháp, trang phát âm và ghi chú Hán-Việt. Nội dung do AI soạn, **chưa được người thạo tiếng Trung duyệt**. Đây là phần nhập môn tự biên soạn, chưa được xác nhận là danh mục HSK chính thức. Mục tiêu HSK trong hồ sơ là đích học của người dùng, không phải nhãn chứng nhận cho nội dung hiện có.
 
+## Lớp HSK 1–6 (thêm 2026-12-25)
+
+Phiên bản đề cương: **HSK 2.0**. Dữ liệu sinh bằng `scripts/build-hsk.mjs` từ nguồn mở, ghi ở `src/data/hsk/SOURCES.md`. Ngữ pháp cấp 2–6 ở `src/data/grammar-hsk.ts` là AI soạn, chọn mẫu tiêu biểu chứ chưa đối chiếu đủ đề cương. Bài kiểm tra cấp chỉ đo từ vựng.
+
 ## Thứ tự triển khai
 
 1. Hoàn thiện vòng học ở mức nhập môn: giải mã câu, nghe mẫu, luyện nói, chọn đáp án, xếp từ, gõ Hán tự bằng bộ gõ Pinyin, lưu từng câu đúng, tiếp tục từ câu chưa xong và ôn tập. Kiểm tra luồng tiếng Việt và tiếng Anh trên máy tính và điện thoại.

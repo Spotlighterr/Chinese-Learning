@@ -5,10 +5,18 @@ import express from 'express'
 import type { Request, Response } from 'express'
 import { sentences, words } from '../src/data/curriculum.ts'
 import { lessons } from '../src/data/lessons.ts'
+import { hskPassMark, hskTestSize, parseHskId } from '../src/data/hsk.ts'
+import { hasHskWord } from './hsk.ts'
 import type { LearningStore } from './db.ts'
 import { analyzeSegmentation } from './segmentation.ts'
 
 const cookieName = 'decoder_session'
+
+function knownWord(id: unknown): id is string {
+  if (typeof id !== 'string') return false
+  const hsk = parseHskId(id)
+  return hsk ? hasHskWord(hsk.level, hsk.hanzi) : Object.hasOwn(words, id)
+}
 
 async function sessionId(req: Request, res: Response, store: LearningStore, resolveLearner?: (token: string, kind: 'auth' | 'guest') => Promise<string | undefined>): Promise<string> {
   const authName = process.env.COOKIE_SECURE === 'true' ? '__Host-decoder_auth' : 'decoder_auth_dev'
@@ -78,7 +86,7 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
   })
   app.post('/api/progress/words', async (req, res) => {
     const { wordId, saved } = req.body ?? {}
-    if (typeof wordId !== 'string' || !Object.hasOwn(words, wordId) || typeof saved !== 'boolean') {
+    if (!knownWord(wordId) || typeof saved !== 'boolean') {
       return res.status(400).json({ error: 'invalid_word' })
     }
     const id = await sessionId(req, res, store, options?.resolveLearner)
@@ -132,7 +140,7 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
   })
   app.post('/api/reviews', async (req, res) => {
     const { wordId, rating } = req.body ?? {}
-    if (typeof wordId !== 'string' || !Object.hasOwn(words, wordId) || !['again', 'good'].includes(rating)) {
+    if (!knownWord(wordId) || !['again', 'good'].includes(rating)) {
       return res.status(400).json({ error: 'invalid_review' })
     }
     const id = await sessionId(req, res, store, options?.resolveLearner)
@@ -140,6 +148,17 @@ export function createApp(store: LearningStore, serveClient = false, options?: {
     return res.json({ wordIds: await store.dueWordIds(id), progress: await store.progress(id) })
   })
 
+  app.post('/api/hsk-test', async (req, res) => {
+    const { level, answers } = req.body ?? {}
+    if (!Number.isInteger(level) || !Array.isArray(answers) || answers.length !== hskTestSize ||
+      answers.some((item) => typeof item?.hanzi !== 'string' || typeof item?.answer !== 'string' || item.answer.length > 40 || !hasHskWord(level, item.hanzi)) ||
+      new Set(answers.map((item) => item.hanzi)).size !== answers.length) return res.status(400).json({ error: 'invalid_test' })
+    const score = answers.filter((item) => item.answer.normalize('NFC').replace(/[\s\p{P}]/gu, '') === item.hanzi).length
+    const passed = score >= hskPassMark
+    const id = await sessionId(req, res, store, options?.resolveLearner)
+    await store.addExerciseAttempt(id, `hsk-test-${level}`, 'pass', passed, 1)
+    return res.json({ score, passed, progress: await store.progress(id) })
+  })
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }))
 
   if (serveClient) {

@@ -41,6 +41,6 @@ The MVP is incomplete if its interface is primarily English, vocabulary has only
 
 ## Handover 2026-12-25
 
-- Active development branch: `feature/monolith-accounts` (pushed). Stable `main` and the Debian deployment have not received these changes.
-- Added: tone/sound lessons, inference practice, grammar patterns, Sino-Vietnamese notes, 39 decodable sentences, account recovery/export/delete/transfer, backup script.
-- Read `docs/SESSION_PROGRESS.md` first. Production merge, data migration and cutover need the owner's explicit approval.
+- `feature/monolith-accounts` was merged into `main` on 2026-12-25; production still runs SQLite (no accounts cutover).
+- Added: tone/sound lessons, inference practice, grammar patterns, Sino-Vietnamese notes, 39 decodable sentences, HSK 2.0 levels 1–6 (generated data in `src/data/hsk/`, do not hand-edit), account recovery/export/delete/transfer, backup script.
+- Read `docs/SESSION_PROGRESS.md` first. PostgreSQL data migration and cutover have not been done and need server access.

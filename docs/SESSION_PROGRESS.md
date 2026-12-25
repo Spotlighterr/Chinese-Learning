@@ -71,3 +71,4 @@ Không gọi phần này là MVP hoàn chỉnh: frontend chưa nối các API m�
 - Thêm đổi/đặt lại mật khẩu, đăng xuất mọi thiết bị, xuất/xóa dữ liệu, mã chuyển tiến độ, script sao lưu.
 - Đã kiểm: test với PostgreSQL thật trên máy (gồm migration SQLite), Chrome headless ở 1280px và 390px.
 - **Việc còn lại, cần người:** duyệt ngôn ngữ; thử giọng đọc/micro trên điện thoại thật; đồng ý merge vào `main` (sẽ tự triển khai bản SQLite); cutover PostgreSQL trên Debian; chọn nhà cung cấp email.
+- Thêm HSK 1–6 (từ vựng, ôn tập, câu ví dụ, kiểm tra cấp, ngữ pháp theo cấp). Chủ dự án giao toàn quyền ngày 2026-12-25, gồm merge vào `main`; PostgreSQL chưa cutover.
